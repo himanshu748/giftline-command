@@ -1,0 +1,252 @@
+{
+  "archiveFormat": "giftline-nws-hourly-v1",
+  "warehouseId": "LOC-WARE-001",
+  "pointSource": "https://api.weather.gov/points/40.2641,-76.7954",
+  "source": "https://api.weather.gov/gridpoints/CTP/109,38/forecast/hourly",
+  "providerUpdatedAt": "2026-12-09T18:20:47+00:00",
+  "providerGeneratedAt": "2026-12-09T18:31:38+00:00",
+  "checkedAt": "2026-12-09T18:31:51.896272+00:00",
+  "hours": [
+    {
+      "startsAt": "2026-12-09T13:00:00-05:00",
+      "endsAt": "2026-12-09T14:00:00-05:00",
+      "relativeHumidityPct": 60
+    },
+    {
+      "startsAt": "2026-12-09T14:00:00-05:00",
+      "endsAt": "2026-12-09T15:00:00-05:00",
+      "relativeHumidityPct": 58
+    },
+    {
+      "startsAt": "2026-12-09T15:00:00-05:00",
+      "endsAt": "2026-12-09T16:00:00-05:00",
+      "relativeHumidityPct": 56
+    },
+    {
+      "startsAt": "2026-12-09T16:00:00-05:00",
+      "endsAt": "2026-12-09T17:00:00-05:00",
+      "relativeHumidityPct": 63
+    },
+    {
+      "startsAt": "2026-12-09T17:00:00-05:00",
+      "endsAt": "2026-12-09T18:00:00-05:00",
+      "relativeHumidityPct": 65
+    },
+    {
+      "startsAt": "2026-12-09T18:00:00-05:00",
+      "endsAt": "2026-12-09T19:00:00-05:00",
+      "relativeHumidityPct": 67
+    },
+    {
+      "startsAt": "2026-12-09T19:00:00-05:00",
+      "endsAt": "2026-12-09T20:00:00-05:00",
+      "relativeHumidityPct": 76
+    },
+    {
+      "startsAt": "2026-12-09T20:00:00-05:00",
+      "endsAt": "2026-12-09T21:00:00-05:00",
+      "relativeHumidityPct": 82
+    },
+    {
+      "startsAt": "2026-12-09T21:00:00-05:00",
+      "endsAt": "2026-12-09T22:00:00-05:00",
+      "relativeHumidityPct": 82
+    },
+    {
+      "startsAt": "2026-12-09T22:00:00-05:00",
+      "endsAt": "2026-12-09T23:00:00-05:00",
+      "relativeHumidityPct": 82
+    },
+    {
+      "startsAt": "2026-12-09T23:00:00-05:00",
+      "endsAt": "2026-12-10T00:00:00-05:00",
+      "relativeHumidityPct": 82
+    },
+    {
+      "startsAt": "2026-12-10T00:00:00-05:00",
+      "endsAt": "2026-12-10T01:00:00-05:00",
+      "relativeHumidityPct": 82
+    },
+    {
+      "startsAt": "2026-12-10T01:00:00-05:00",
+      "endsAt": "2026-12-10T02:00:00-05:00",
+      "relativeHumidityPct": 79
+    },
+    {
+      "startsAt": "2026-12-10T02:00:00-05:00",
+      "endsAt": "2026-12-10T03:00:00-05:00",
+      "relativeHumidityPct": 82
+    },
+    {
+      "startsAt": "2026-12-10T03:00:00-05:00",
+      "endsAt": "2026-12-10T04:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-10T04:00:00-05:00",
+      "endsAt": "2026-12-10T05:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-10T05:00:00-05:00",
+      "endsAt": "2026-12-10T06:00:00-05:00",
+      "relativeHumidityPct": 85
+    },
+    {
+      "startsAt": "2026-12-10T06:00:00-05:00",
+      "endsAt": "2026-12-10T07:00:00-05:00",
+      "relativeHumidityPct": 92
+    },
+    {
+      "startsAt": "2026-12-10T07:00:00-05:00",
+      "endsAt": "2026-12-10T08:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-10T08:00:00-05:00",
+      "endsAt": "2026-12-10T09:00:00-05:00",
+      "relativeHumidityPct": 92
+    },
+    {
+      "startsAt": "2026-12-10T09:00:00-05:00",
+      "endsAt": "2026-12-10T10:00:00-05:00",
+      "relativeHumidityPct": 85
+    },
+    {
+      "startsAt": "2026-12-10T10:00:00-05:00",
+      "endsAt": "2026-12-10T11:00:00-05:00",
+      "relativeHumidityPct": 79
+    },
+    {
+      "startsAt": "2026-12-10T11:00:00-05:00",
+      "endsAt": "2026-12-10T12:00:00-05:00",
+      "relativeHumidityPct": 76
+    },
+    {
+      "startsAt": "2026-12-10T12:00:00-05:00",
+      "endsAt": "2026-12-10T13:00:00-05:00",
+      "relativeHumidityPct": 70
+    },
+    {
+      "startsAt": "2026-12-10T13:00:00-05:00",
+      "endsAt": "2026-12-10T14:00:00-05:00",
+      "relativeHumidityPct": 71
+    },
+    {
+      "startsAt": "2026-12-10T14:00:00-05:00",
+      "endsAt": "2026-12-10T15:00:00-05:00",
+      "relativeHumidityPct": 71
+    },
+    {
+      "startsAt": "2026-12-10T15:00:00-05:00",
+      "endsAt": "2026-12-10T16:00:00-05:00",
+      "relativeHumidityPct": 73
+    },
+    {
+      "startsAt": "2026-12-10T16:00:00-05:00",
+      "endsAt": "2026-12-10T17:00:00-05:00",
+      "relativeHumidityPct": 76
+    },
+    {
+      "startsAt": "2026-12-10T17:00:00-05:00",
+      "endsAt": "2026-12-10T18:00:00-05:00",
+      "relativeHumidityPct": 79
+    },
+    {
+      "startsAt": "2026-12-10T18:00:00-05:00",
+      "endsAt": "2026-12-10T19:00:00-05:00",
+      "relativeHumidityPct": 79
+    },
+    {
+      "startsAt": "2026-12-10T19:00:00-05:00",
+      "endsAt": "2026-12-10T20:00:00-05:00",
+      "relativeHumidityPct": 86
+    },
+    {
+      "startsAt": "2026-12-10T20:00:00-05:00",
+      "endsAt": "2026-12-10T21:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-10T21:00:00-05:00",
+      "endsAt": "2026-12-10T22:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-10T22:00:00-05:00",
+      "endsAt": "2026-12-10T23:00:00-05:00",
+      "relativeHumidityPct": 92
+    },
+    {
+      "startsAt": "2026-12-10T23:00:00-05:00",
+      "endsAt": "2026-12-11T00:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-11T00:00:00-05:00",
+      "endsAt": "2026-12-11T01:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-11T01:00:00-05:00",
+      "endsAt": "2026-12-11T02:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-11T02:00:00-05:00",
+      "endsAt": "2026-12-11T03:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-11T03:00:00-05:00",
+      "endsAt": "2026-12-11T04:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-11T04:00:00-05:00",
+      "endsAt": "2026-12-11T05:00:00-05:00",
+      "relativeHumidityPct": 92
+    },
+    {
+      "startsAt": "2026-12-11T05:00:00-05:00",
+      "endsAt": "2026-12-11T06:00:00-05:00",
+      "relativeHumidityPct": 92
+    },
+    {
+      "startsAt": "2026-12-11T06:00:00-05:00",
+      "endsAt": "2026-12-11T07:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-11T07:00:00-05:00",
+      "endsAt": "2026-12-11T08:00:00-05:00",
+      "relativeHumidityPct": 92
+    },
+    {
+      "startsAt": "2026-12-11T08:00:00-05:00",
+      "endsAt": "2026-12-11T09:00:00-05:00",
+      "relativeHumidityPct": 92
+    },
+    {
+      "startsAt": "2026-12-11T09:00:00-05:00",
+      "endsAt": "2026-12-11T10:00:00-05:00",
+      "relativeHumidityPct": 89
+    },
+    {
+      "startsAt": "2026-12-11T10:00:00-05:00",
+      "endsAt": "2026-12-11T11:00:00-05:00",
+      "relativeHumidityPct": 86
+    },
+    {
+      "startsAt": "2026-12-11T11:00:00-05:00",
+      "endsAt": "2026-12-11T12:00:00-05:00",
+      "relativeHumidityPct": 79
+    },
+    {
+      "startsAt": "2026-12-11T12:00:00-05:00",
+      "endsAt": "2026-12-11T13:00:00-05:00",
+      "relativeHumidityPct": 73
+    }
+  ],
+  "attribution": "US National Weather Service hourly forecast for 40.2641,-76.7954; archived for deterministic contest installation."
+}

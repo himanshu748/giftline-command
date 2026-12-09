@@ -1,0 +1,336 @@
+#!/usr/bin/env python3
+"""Install Giftline Command into a disposable local SCO Community Edition demo."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+from pathlib import Path
+import secrets
+import shutil
+import string
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.request
+import base64
+
+ROOT = Path(__file__).resolve().parent
+DATASET = ROOT / "dataset"
+BUILD = ROOT / ".build"
+IMAGE = "containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3"
+
+# filename, target SC_Data table, CSV-header -> target-column map. Only columns the
+# application uses are staged; the rest of SCO's wide data model remains empty.
+TABLE_SPECS = [
+    ("locations.csv", "Location", {"ID": "uid", "Name": "name", "Type": "type", "Status": "status", "Street": "street", "City": "city", "State": "stateProvince", "Country": "country", "Zip": "postalCode", "Coordinates": "coordinates"}),
+    ("products.csv", "Product", {"ID": "uid", "Name": "name", "Type": "type", "Brand": "productBrand", "Category": "productCategory", "Family": "productFamily"}),
+    ("carriers.csv", "Carrier", {"ID": "uid", "Name": "name", "Type": "type", "Status": "status"}),
+    ("suppliers.csv", "Supplier", {"ID": "uid", "Name": "name", "Type": "type", "Status": "status", "PrimaryLocation": "primaryLocationId"}),
+    ("customers.csv", "Customer", {"ID": "uid", "Name": "name", "Type": "type", "Status": "status", "PrimaryLocation": "primaryLocationId"}),
+    ("BOM.csv", "BOM", {"bomid": "uid", "ProductId": "productId", "ItemId": "itemId", "Parent Item Id": "parentItemId", "Quantity": "quantity", "Unit of Measure": "unitOfMeasure", "Is Alternate": "isAlternate", "SubstituteFor": "substituteFor"}),
+    ("inventoryThresholds.csv", "InventoryThreshold", {"id": "uid", "LocationId": "siteLocationId", "ProductId": "productId", "UpperThreshold": "quantityUpperThreshold", "LowerThreshold": "quantityLowerThreshold"}),
+    ("demandPlan.csv", "DemandPlan", {"ID": "uid", "Product": "productId", "Location": "locationId", "StartDate": "startDate", "PeriodLength": "timeFrameDays", "Quantity": "quantity", "QuantityUOM": "quantityUom"}),
+    ("productInventory.csv", "ProductInventory", {"id": "uid", "LocationId": "siteLocationId", "ProductId": "productId", "Quantity": "quantity", "UoM": "quantityUom", "ExpirationDate": "expirationDate"}),
+    ("purchaseOrders.csv", "PurchaseOrder", {"ID": "uid", "SupplierId": "supplierId", "Status": "orderStatus", "PlacedDate": "orderPlacedDate", "ShipTo": "shipToLocationId", "OrderValue": "orderValue", "ValueCurrency": "orderCurrency", "RequestShipDate": "requestedShipDate", "RequestedDeliveryDate": "requestedDeliveryDate"}),
+    ("purchaseOrderLines.csv", "PurchaseOrderLine", {"ID": "uid", "OrderId": "purchaseOrderId", "lineNumber": "lineNumber", "ProductId": "productId", "Quantity": "quantity", "UoM": "unitOfMeasure", "Status": "status", "Value": "value", "Currency": "valueCurrency"}),
+    ("supplyShipments.csv", "SupplyShipment", {"ID": "uid", "SupplierId": "supplierId", "Status": "status", "CarrierID": "carrierId", "OriginId": "originLocationId", "DestinationId": "destinationLocationId", "ShipDate": "actualShipDate", "ETA": "updatedEta", "DeliveryDate": "deliveredDateTime", "RequestedDeliveryDate": "requestedTimeOfArrival", "CommittedDeliveryDate": "committedTimeOfArrival", "TransportMode": "transportMode", "LatestCoordinate": "latestCoordinate"}),
+    ("supplyShipmentLines.csv", "SupplyShipmentLine", {"ID": "uid", "ShipmentId": "supplyShipmentId", "lineNumber": "lineNumber", "OrderLineId": "purchaseOrderLineId", "OrderId": "purchaseOrderId", "OrderLineNumber": "purchaseOrderLineNumber", "ProductId": "productId", "Quantity": "quantityShipped", "UoM": "unitOfMeasure"}),
+    ("salesOrders.csv", "SalesOrder", {"ID": "uid", "CustomerId": "customerId", "Status": "orderStatus", "PlacedDate": "orderPlacedDate", "ShipTo": "shipToLocationId", "OrderValue": "orderValue", "ValueCurrency": "orderCurrency", "RequestShipDate": "requestedShipDate", "RequestedDeliveryDate": "requestedDeliveryDate", "CommittedShipDate": "committedShipDate", "CommittedDeliveryDate": "committedDeliveryDate"}),
+    ("salesOrderLines.csv", "SalesOrderLine", {"ID": "uid", "OrderId": "salesOrderId", "lineNumber": "lineNumber", "ProductId": "productId", "Quantity": "quantity", "UoM": "unitOfMeasure", "Status": "status", "Value": "value", "Currency": "valueCurrency"}),
+    ("salesShipments.csv", "SalesShipment", {"ID": "uid", "CustomerId": "customerId", "Status": "status", "CarrierID": "carrierId", "OriginId": "originLocationId", "DestinationId": "destinationLocationId", "ShipDate": "actualShipDate", "ETA": "updatedEta", "DeliveryDate": "deliveredDateTime", "RequestedDeliveryDate": "requestedTimeOfArrival", "CommittedDeliveryDate": "committedTimeOfArrival", "TransportMode": "transportMode", "LatestCoordinate": "latestCoordinate"}),
+    ("salesShipmentLines.csv", "SalesShipmentLine", {"ID": "uid", "ShipmentId": "salesShipmentId", "lineNumber": "lineNumber", "OrderLineId": "salesOrderLineId", "OrderId": "salesOrderId", "OrderLineNumber": "salesOrderLineNumber", "ProductId": "productId", "Quantity": "quantityShipped", "UoM": "unitOfMeasure"}),
+]
+
+
+def run(command: list[str], *, input_text: str | None = None, timeout: int = 60, check: bool = True) -> subprocess.CompletedProcess:
+    result = subprocess.run(command, input=input_text, text=True, capture_output=True, timeout=timeout)
+    if check and result.returncode:
+        raise RuntimeError((result.stderr or result.stdout or "command failed").strip())
+    return result
+
+
+def os_quote(value: str) -> str:
+    return '"' + value.replace('"', '""') + '"'
+
+
+def iris(container: str, commands: list[str], *, namespace: str = "SC", timeout: int = 120, sensitive: bool = False) -> str:
+    script = "\n".join([*commands, 'write "GIFTLINE:OK",!', "halt", ""])
+    result = run(["docker", "exec", "-i", container, "iris", "session", "IRIS", "-U", namespace], input_text=script, timeout=timeout)
+    output = result.stdout
+    errors = [line for line in output.splitlines() if any(token in line for token in ("ERROR #", "<SYNTAX>", "<UNDEFINED>", "<CLASS DOES NOT EXIST>", "GIFTLINE:ERROR"))]
+    if "GIFTLINE:OK" not in output or errors:
+        detail = "" if sensitive else "\n" + "\n".join(errors[:6])
+        raise RuntimeError("IRIS setup step failed" + detail)
+    return output
+
+
+def docker_compose(*args: str, timeout: int = 120) -> str:
+    return run(["docker", "compose", *args], timeout=timeout).stdout
+
+
+def wait_for_iris(container: str) -> None:
+    deadline = time.monotonic() + 180
+    while time.monotonic() < deadline:
+        probe = subprocess.run(["docker", "exec", container, "iris", "list"], text=True, capture_output=True, timeout=10)
+        if probe.returncode == 0 and "running" in probe.stdout.lower():
+            return
+        time.sleep(2)
+    raise RuntimeError("SCO Community Edition did not become ready")
+
+
+def bit(value: str) -> str:
+    return {"YES": "1", "NO": "0", "TRUE": "1", "FALSE": "0", "": ""}.get(value.strip().upper(), value)
+
+
+def stage_csvs() -> dict[str, int]:
+    shutil.rmtree(BUILD / "load", ignore_errors=True)
+    (BUILD / "load").mkdir(parents=True, exist_ok=True)
+    counts: dict[str, int] = {}
+    for filename, table, mapping in TABLE_SPECS:
+        source = DATASET / filename
+        target = BUILD / "load" / f"{table}.csv"
+        columns = list(dict.fromkeys(mapping.values()))
+        if table == "Location":
+            columns += ["latitude", "longitude"]
+        if table == "DemandPlan":
+            columns += ["DailyDemand"]
+        with source.open(newline="", encoding="utf-8-sig") as inp, target.open("w", newline="", encoding="utf-8") as out:
+            reader = csv.DictReader(inp)
+            writer = csv.DictWriter(out, fieldnames=columns, extrasaction="ignore")
+            writer.writeheader()
+            count = 0
+            for row in reader:
+                staged = {target_col: row.get(source_col, "") for source_col, target_col in mapping.items()}
+                if table == "BOM":
+                    staged["isAlternate"] = bit(staged.get("isAlternate", ""))
+                if table == "Location" and row.get("Coordinates"):
+                    pieces = [piece.strip() for piece in row["Coordinates"].split(",")]
+                    if len(pieces) == 2:
+                        staged["latitude"], staged["longitude"] = pieces
+                if table == "DemandPlan":
+                    try:
+                        quantity = float(staged["quantity"])
+                        days = float(staged["timeFrameDays"])
+                        staged["DailyDemand"] = str(round(quantity / days, 4)) if days else ""
+                    except (ValueError, KeyError, ZeroDivisionError):
+                        pass
+                writer.writerow(staged)
+                count += 1
+        counts[table] = count
+    return counts
+
+
+def quote_ident(name: str) -> str:
+    return '"' + name.replace('"', '""') + '"'
+
+
+def load_table_sql(table: str, columns: list[str]) -> str:
+    names = ",".join(quote_ident(column) for column in columns)
+    return f"LOAD DATA FROM FILE '/tmp/giftline-load/{table}.csv' INTO SC_Data.{quote_ident(table)}({names}) VALUES ({names}) USING {{\"from\":{{\"file\":{{\"header\":\"1\"}}}}}}"
+
+
+def execute_loads(container: str, counts: dict[str, int]) -> None:
+    run(["docker", "exec", container, "rm", "-rf", "/tmp/giftline-load"], check=False)
+    run(["docker", "cp", str(BUILD / "load"), f"{container}:/tmp/giftline-load"])
+    for filename, table, mapping in TABLE_SPECS:
+        columns = list(dict.fromkeys(mapping.values()))
+        if table == "Location":
+            columns += ["latitude", "longitude"]
+        if table == "DemandPlan":
+            columns += ["DailyDemand"]
+        sql = load_table_sql(table, columns)
+        commands = [
+            f"set sql={os_quote(sql)}",
+            "set st=##class(%SQL.Statement).%New(),sc=st.%Prepare(sql)",
+            'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:prepare:' + table + '",! halt',
+            "set rs=st.%Execute()",
+            'if rs.%SQLCODE<0 write "GIFTLINE:ERROR:load:' + table + ':",rs.%SQLCODE,! halt',
+        ]
+        iris(container, commands, timeout=180)
+
+
+def verify_counts(container: str, counts: dict[str, int]) -> None:
+    checks = []
+    for table in counts:
+        query = f"SELECT COUNT(*) FROM SC_Data.{table}"
+        checks.append(f"set rs=##class(%SQL.Statement).%ExecDirect(,{os_quote(query)}) do rs.%Next() write \"GIFTLINE:COUNT:{table}:\",rs.%GetData(1),!")
+    output = iris(container, checks, timeout=90)
+    observed = {}
+    for line in output.splitlines():
+        if line.startswith("GIFTLINE:COUNT:"):
+            _, _, table, count = line.strip().split(":", 3)
+            observed[table] = int(count)
+    missing = {table: (expected, observed.get(table)) for table, expected in counts.items() if observed.get(table) != expected}
+    if missing:
+        raise RuntimeError(f"Loaded row counts differ from the fixture: {missing}")
+
+
+def compile_classes(container: str) -> None:
+    ordered = ["Giftline.SupplierFact.cls", "Giftline.SupplierCube.cls", "Giftline.REST.cls"]
+    commands = []
+    for filename in ordered:
+        source = ROOT / "iris" / filename
+        target = f"/tmp/{filename}"
+        run(["docker", "cp", str(source), f"{container}:{target}"])
+        commands.extend([
+            f"set sc=$SYSTEM.OBJ.Load({os_quote(target)},\"ck\")",
+            'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:compile:' + filename + '",! halt',
+        ])
+    iris(container, commands, timeout=120)
+
+
+def write_fact_csv() -> int:
+    sys.path.insert(0, str(ROOT / "service"))
+    from supplier_scoring import score_supplier_facts
+
+    facts = score_supplier_facts(DATASET)
+    path = BUILD / "load" / "SupplierFact.csv"
+    columns = ["snapshotDate", "purchaseOrderId", "supplierId", "supplierName", "requestedDue", "requestedOnTime", "committedDue", "committedOnTime", "requestedBucket", "committedBucket", "orderValue", "openRiskValue", "daysLate", "completedDate"]
+    with path.open("w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=columns)
+        writer.writeheader()
+        writer.writerows(facts)
+    return len(facts)
+
+
+def load_supplier_facts(container: str) -> int:
+    count = write_fact_csv()
+    run(["docker", "cp", str(BUILD / "load" / "SupplierFact.csv"), f"{container}:/tmp/giftline-load/SupplierFact.csv"])
+    columns = ["snapshotDate", "purchaseOrderId", "supplierId", "supplierName", "requestedDue", "requestedOnTime", "committedDue", "committedOnTime", "requestedBucket", "committedBucket", "orderValue", "openRiskValue", "daysLate", "completedDate"]
+    names = ",".join(quote_ident(column) for column in columns)
+    sql = f"LOAD DATA FROM FILE '/tmp/giftline-load/SupplierFact.csv' INTO Giftline.\"SupplierFact\"({names}) VALUES ({names}) USING {{\"from\":{{\"file\":{{\"header\":\"1\"}}}}}}"
+    iris(container, [
+        "set sc=##class(Giftline.SupplierFact).Clear()",
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:fact-clear",! halt',
+        f"set sql={os_quote(sql)}",
+        "set st=##class(%SQL.Statement).%New(),sc=st.%Prepare(sql)",
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:fact-prepare",! halt',
+        "set rs=st.%Execute()",
+        'if rs.%SQLCODE<0 write "GIFTLINE:ERROR:fact-load:",rs.%SQLCODE,! halt',
+        'set sc=##class(%DeepSee.Utils).%BuildCube("GiftlineSupplierPerformance",0,0)',
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:cube-build",! halt',
+    ], timeout=180)
+    return count
+
+
+def create_service_user(container: str, user: str, password: str) -> None:
+    fields = ",".join(os_quote(value) for value in (user, "%All", password, "Giftline local demo service", "SC", "", ""))
+    iris(container, [
+        f"set sc=##class(Security.Users).Create({fields},0,1,\"\")",
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:user",! halt',
+    ], namespace="%SYS", sensitive=True)
+    iris(container, [
+        "set sc=##class(Giftline.REST).Install()",
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:webapp",! halt',
+    ])
+
+
+def http_json(url: str, user: str, password: str, body: dict | None = None) -> tuple[int, object]:
+    auth = base64.b64encode(f"{user}:{password}".encode()).decode()
+    data = None if body is None else json.dumps(body, separators=(",", ":")).encode()
+    request = urllib.request.Request(url, data=data, headers={"Authorization": "Basic " + auth, "Content-Type": "application/json", "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(request, timeout=20) as response:
+            raw = response.read()
+            return response.status, json.loads(raw) if raw else None
+    except urllib.error.HTTPError as error:
+        raw = error.read()
+        try:
+            payload = json.loads(raw) if raw else {"raw": raw.decode(errors="replace")}
+        except ValueError:
+            payload = {"raw": raw.decode(errors="replace")}
+        return error.code, payload
+
+
+def register_kpis(user: str, password: str) -> list[str]:
+    definitions = json.loads((ROOT / "iris" / "kpi-definitions.json").read_text())
+    base = "http://127.0.0.1:52773/api/SC/scbi/v1/kpi"
+    names = []
+    for definition in definitions:
+        code, payload = http_json(base + "/definitions", user, password, definition)
+        if code not in (200, 201):
+            raise RuntimeError(f"KPI registration failed for {definition['name']} with HTTP {code}: {payload}")
+        code, values = http_json(base + "/values/" + definition["name"], user, password)
+        if code != 200 or not isinstance(values, dict) or not values.get("values"):
+            raise RuntimeError(f"KPI value verification failed for {definition['name']} with HTTP {code}: {values}")
+        names.append(definition["name"])
+    return names
+
+
+def run_humidity(user: str, password: str) -> dict:
+    env = {**os.environ, "GIFTLINE_IRIS_USER": user, "GIFTLINE_IRIS_PASSWORD": password}
+    command = [sys.executable, "-B", str(ROOT / "service" / "humidity_alert.py"), "--archive", str(ROOT / "service" / "nws-hourly-archive.json"), "--apply", "--iris-url", "http://127.0.0.1:52773"]
+    result = subprocess.run(command, text=True, capture_output=True, timeout=30, env=env)
+    if result.returncode:
+        raise RuntimeError("Humidity alert verification failed: " + (result.stderr or result.stdout))
+    return json.loads(result.stdout)
+
+
+def verify_rest(user: str, password: str) -> dict:
+    auth = base64.b64encode(f"{user}:{password}".encode()).decode()
+    url = "http://127.0.0.1:52773/giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11"
+    request = urllib.request.Request(url, headers={"Authorization": "Basic " + auth, "Accept": "application/json"})
+    with urllib.request.urlopen(request, timeout=15) as response:
+        return json.loads(response.read())
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--keep-existing", action="store_true", help="do not recreate the demo containers")
+    args = parser.parse_args()
+
+    if not shutil.which("docker"):
+        raise SystemExit("Docker is required")
+    env_path = ROOT / ".env"
+    if not env_path.exists():
+        alphabet = string.ascii_letters + string.digits
+        password = "Gl!" + "".join(secrets.choice(alphabet) for _ in range(24)) + "7"
+        env_path.write_text(f"GIFTLINE_IRIS_USER=giftline\nGIFTLINE_IRIS_PASSWORD={password}\n")
+        env_path.chmod(0o600)
+    env = dict(line.split("=", 1) for line in env_path.read_text().splitlines() if "=" in line)
+    user, password = env["GIFTLINE_IRIS_USER"], env["GIFTLINE_IRIS_PASSWORD"]
+
+    os.chdir(ROOT)
+    if not args.keep_existing:
+        docker_compose("down", "--remove-orphans", timeout=60)
+    docker_compose("up", "-d", "sco", timeout=240)
+    wait_for_iris("giftline-sco")
+
+    print("Loading CrunchCo snapshot into native SC_Data tables...")
+    counts = stage_csvs()
+    execute_loads("giftline-sco", counts)
+    verify_counts("giftline-sco", counts)
+
+    print("Compiling Giftline IRIS classes...")
+    compile_classes("giftline-sco")
+    fact_count = load_supplier_facts("giftline-sco")
+    create_service_user("giftline-sco", user, password)
+
+    print("Registering native SCO Business KPIs...")
+    kpis = register_kpis(user, password)
+    weather = run_humidity(user, password)
+    next_lot = verify_rest(user, password)
+
+    print("Starting the control tower...")
+    docker_compose("up", "-d", "control", timeout=120)
+
+    summary = {
+        "dashboard": "http://127.0.0.1:8080",
+        "irisRestApi": "http://127.0.0.1:52773/giftline",
+        "managementPortal": "http://127.0.0.1:52773/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC",
+        "loadedRows": counts,
+        "supplierFacts": fact_count,
+        "nativeBusinessKpis": kpis,
+        "sampleNextLot": next_lot,
+        "humidity": weather,
+    }
+    (ROOT / "verification" / "install-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True))
+    print(json.dumps(summary, indent=2, sort_keys=True))
+
+
+if __name__ == "__main__":
+    main()

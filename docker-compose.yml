@@ -1,0 +1,35 @@
+services:
+  sco:
+    image: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    container_name: giftline-sco
+    ports:
+      - "127.0.0.1:52773:52773"
+      - "127.0.0.1:1972:1972"
+    healthcheck:
+      test: ["CMD-SHELL", "iris list | grep -qi running || exit 1"]
+      interval: 5s
+      timeout: 4s
+      retries: 30
+      start_period: 30s
+
+  control:
+    # Reuse the already-pulled SCO CE image as the Python runtime. This keeps the
+    # demo to one external image and avoids a second registry dependency.
+    image: containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3
+    container_name: giftline-control
+    working_dir: /app
+    volumes:
+      - ./service:/app/service:ro
+      - ./web:/app/web:ro
+    entrypoint: ["/usr/bin/python3", "-B", "/app/service/control_tower.py"]
+    env_file:
+      - .env
+    environment:
+      IRIS_URL: http://sco:52773
+      PORT: "8080"
+    ports:
+      - "127.0.0.1:8080:8080"
+    depends_on:
+      sco:
+        condition: service_healthy
+    restart: unless-stopped

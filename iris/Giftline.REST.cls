@@ -1,0 +1,135 @@
+Include %occStatus
+
+/// Small public REST surface for the Giftline Command demo.
+Class Giftline.REST Extends %CSP.REST
+{
+
+Parameter UseSession = 0;
+
+XData UrlMap [ XMLNamespace = "http://www.intersystems.com/urlmap" ]
+{
+<Routes>
+    <Route Url="/health" Method="GET" Call="Health"/>
+    <Route Url="/next-lot" Method="GET" Call="NextLot"/>
+    <Route Url="/supplier-facts" Method="GET" Call="SupplierFacts"/>
+</Routes>
+}
+
+/// Create the /giftline web application. Run once in SC as an administrator.
+ClassMethod Install() As %Status
+{
+    If $Namespace'="SC" Quit $$$ERROR($$$GeneralError,"Install from the SC namespace")
+    New $Namespace
+    Set $Namespace="%SYS"
+    Set path="/giftline"
+    If ##class(Security.Applications).Exists(path) Quit $$$OK
+    Set properties("NameSpace")="SC"
+    Set properties("DispatchClass")="Giftline.REST"
+    Set properties("Description")="Giftline Command inventory and supplier API"
+    Set properties("AutheEnabled")=32
+    Set properties("Enabled")=1
+    Quit ##class(Security.Applications).Create(path,.properties)
+}
+
+ClassMethod Health() As %Status
+{
+    Set body=##class(%DynamicObject).%New()
+    Do body.%Set("ok",1,"boolean")
+    Do body.%Set("service","giftline-command","string")
+    Quit ..Send("200 OK",body)
+}
+
+/// Return the earliest-expiring lot that can still ship after the three-week sellable window.
+ClassMethod NextLot() As %Status
+{
+    Set sku=..Param("sku")
+    Set location=..Param("location")
+    Set asOf=..Param("asOf")
+    If '(..CleanId(sku)&&..CleanId(location)&&..DateOnly(asOf)) {
+        Quit ..SendError("400 Bad Request","invalid_parameters","sku, location and asOf=YYYY-MM-DD are required")
+    }
+    Set day=$ZDateH(asOf,3)
+    Set cutoff=$ZDate(day+22,3)_" 00:00:00"
+    Set sql="SELECT TOP 1 uid,CAST(expirationDate AS VARCHAR(19)),quantity,quantityUom FROM SC_Data.ProductInventory WHERE productId=? AND siteLocationId=? AND quantity>0 AND expirationDate>=CAST(? AS TIMESTAMP) ORDER BY expirationDate,uid"
+    Set statement=##class(%SQL.Statement).%New()
+    If $$$ISERR(statement.%Prepare(sql)) Quit ..SendError("500 Internal Server Error","inventory_query_failed","Inventory query could not be prepared")
+    Set result=statement.%Execute(sku,location,cutoff)
+    If '$IsObject(result) Quit ..SendError("500 Internal Server Error","inventory_query_failed","Inventory query returned no result")
+    If 'result.%Next() Quit ..SendError("404 Not Found","no_eligible_lot","No in-stock lot remains sellable beyond the three-week window")
+    If (result.%SQLCODE'=0)&(result.%SQLCODE'=100) Quit ..SendError("500 Internal Server Error","inventory_query_failed","Inventory query failed")
+
+    Set body=##class(%DynamicObject).%New()
+    Do body.%Set("sku",sku,"string")
+    Do body.%Set("location",location,"string")
+    Do body.%Set("asOf",asOf,"string")
+    Do body.%Set("lotId",result.%GetData(1),"string")
+    Do body.%Set("expiresAt",result.%GetData(2),"string")
+    Do body.%Set("quantity",result.%GetData(3),"number")
+    Do body.%Set("unit",result.%GetData(4),"string")
+    Do body.%Set("rule","FEFO: positive stock, unexpired, and sellable beyond asOf + 21 days","string")
+    Quit ..Send("200 OK",body)
+}
+
+/// Read back the scored supplier facts used by the native cube.
+ClassMethod SupplierFacts() As %Status
+{
+    Set rows=##class(%DynamicArray).%New()
+    Set sql="SELECT TOP 100 purchaseOrderId,supplierId,supplierName,requestedBucket,committedBucket,orderValue,openRiskValue,daysLate,completedDate FROM Giftline.SupplierFact ORDER BY openRiskValue DESC"
+    Set statement=##class(%SQL.Statement).%New()
+    If $$$ISERR(statement.%Prepare(sql)) Quit ..SendError("500 Internal Server Error","fact_query_failed","Supplier fact query could not be prepared")
+    Set result=statement.%Execute()
+    If '$IsObject(result) Quit ..SendError("500 Internal Server Error","fact_query_failed","Supplier fact query returned no result")
+    While result.%Next() {
+        Set row=##class(%DynamicObject).%New()
+        Do row.%Set("purchaseOrderId",result.%GetData(1),"string")
+        Do row.%Set("supplierId",result.%GetData(2),"string")
+        Do row.%Set("supplierName",result.%GetData(3),"string")
+        Do row.%Set("requestedBucket",result.%GetData(4),"string")
+        Do row.%Set("committedBucket",result.%GetData(5),"string")
+        Do row.%Set("orderValue",result.%GetData(6),"number")
+        Do row.%Set("openRiskValue",result.%GetData(7),"number")
+        Do row.%Set("daysLate",result.%GetData(8),"number")
+        Do row.%Set("completedDate",result.%GetData(9),"string")
+        Do rows.%Push(row)
+    }
+    Set body=##class(%DynamicObject).%New()
+    Do body.%Set("rows",rows)
+    Do body.%Set("rowCount",rows.%Size(),"number")
+    Quit ..Send("200 OK",body)
+}
+
+ClassMethod Param(name As %String) As %String [ Private ]
+{
+    If $Data(%request.Data(name,2)) Quit ""
+    Quit $Get(%request.Data(name,1))
+}
+
+ClassMethod CleanId(value As %String) As %Boolean [ Private ]
+{
+    If ($Length(value)<1)!($Length(value)>128) Quit 0
+    Quit value?1(1AN,1"-",1"_",1".",1" ")0.127(1AN,1"-",1"_",1".",1" ")
+}
+
+ClassMethod DateOnly(value As %String) As %Boolean [ Private ]
+{
+    If value'?4N1"-"2N1"-"2N Quit 0
+    Quit ($ZDate($ZDateH(value,3),3)=value)
+}
+
+ClassMethod SendError(httpStatus As %String, code As %String, message As %String) As %Status [ Private ]
+{
+    Set body=##class(%DynamicObject).%New()
+    Do body.%Set("error",code,"string")
+    Do body.%Set("message",message,"string")
+    Quit ..Send(httpStatus,body)
+}
+
+ClassMethod Send(httpStatus As %String, body As %DynamicObject) As %Status [ Private ]
+{
+    Set %response.Status=httpStatus
+    Set %response.ContentType="application/json"
+    Write body.%ToJSON()
+    Quit $$$OK
+}
+
+}

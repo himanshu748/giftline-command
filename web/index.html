@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Giftline Command — Holiday Rush Control Tower</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="hero">
+    <div>
+      <p class="eyebrow">CrunchCo Distribution · Monday 11 December 2026</p>
+      <h1>Giftline Command</h1>
+      <p class="subtitle">A revenue-first action queue for late suppliers, expiring lots and humid warehouse air — powered by InterSystems Supply Chain Orchestrator.</p>
+    </div>
+    <div class="hero-card">
+      <span>Today's operating answer</span>
+      <strong id="top-action">Loading…</strong>
+    </div>
+  </header>
+
+  <main>
+    <section id="status" class="status">Loading the SCO snapshot…</section>
+
+    <section class="metrics" id="metrics"></section>
+
+    <section class="grid two-one">
+      <article class="panel">
+        <div class="panel-heading">
+          <div><p class="eyebrow">Monday action queue</p><h2>What Sam should do first</h2></div>
+        </div>
+        <div id="actions" class="actions"></div>
+      </article>
+
+      <article class="panel accent">
+        <p class="eyebrow">Native inventory API</p>
+        <h2>FEFO lot picker</h2>
+        <p>Uses the IRIS REST API inside SCO. It skips expired lots and anything inside the three-week no-ship window.</p>
+        <form id="lot-form" class="lot-form">
+          <label>SKU <input name="sku" value="PART002"></label>
+          <label>Location <input name="location" value="LOC-WARE-001"></label>
+          <label>As of <input name="asOf" value="2026-12-11"></label>
+          <button>Find next lot</button>
+        </form>
+        <pre id="lot-result">Waiting for a lookup…</pre>
+      </article>
+    </section>
+
+    <section class="grid two">
+      <article class="panel">
+        <p class="eyebrow">Supplier performance</p>
+        <h2>Who can CrunchCo trust this week?</h2>
+        <div class="table-wrap"><table id="supplier-table"></table></div>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Expiring stock</p>
+        <h2>FEFO pressure by ingredient</h2>
+        <div id="expiry-bars" class="bars"></div>
+        <div class="table-wrap"><table id="expiry-table"></table></div>
+      </article>
+    </section>
+
+    <section class="grid two">
+      <article class="panel">
+        <p class="eyebrow">Demand unblock</p>
+        <h2>Ingredients blocking open basket orders</h2>
+        <div class="table-wrap"><table id="shortage-table"></table></div>
+      </article>
+      <article class="panel">
+        <p class="eyebrow">Humidity and provenance</p>
+        <h2>Evidence Sam can inspect</h2>
+        <div id="humidity"></div>
+        <div id="native-proof" class="proof"></div>
+      </article>
+    </section>
+  </main>
+
+  <footer>
+    Built for the InterSystems Holiday Rush Supply Chain contest. Local demo binds to loopback only.
+  </footer>
+  <script src="/app.js"></script>
+</body>
+</html>

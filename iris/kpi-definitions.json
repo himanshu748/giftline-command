@@ -1,0 +1,44 @@
+[
+  {
+    "name": "GiftlineRequestedOnTimePercent",
+    "description": "Share of due CrunchCo purchase orders received in full by the requested delivery date",
+    "type": "DeepSee",
+    "baseObject": "SupplyShipment",
+    "status": "Active",
+    "deepseeKpiSpec": {
+      "namespace": "SC",
+      "cube": "GiftlineSupplierPerformance",
+      "kpiMeasure": "RequestedOnTimePct",
+      "valueType": "raw",
+      "kpiDimensions": [{"name": "Supplier", "cubeDimension": "[Supplier].[H1].[SupplierId]"}]
+    }
+  },
+  {
+    "name": "GiftlineCommittedOnTimePercent",
+    "description": "Share of due CrunchCo purchase orders received in full by the shipment commitment visible in SCO",
+    "type": "DeepSee",
+    "baseObject": "SupplyShipment",
+    "status": "Active",
+    "deepseeKpiSpec": {
+      "namespace": "SC",
+      "cube": "GiftlineSupplierPerformance",
+      "kpiMeasure": "CommittedOnTimePct",
+      "valueType": "raw",
+      "kpiDimensions": [{"name": "Supplier", "cubeDimension": "[Supplier].[H1].[SupplierId]"}]
+    }
+  },
+  {
+    "name": "GiftlineOpenSupplierRiskValue",
+    "description": "Purchase-order value still exposed to late, incomplete, or unverified supplier receipts",
+    "type": "DeepSee",
+    "baseObject": "SupplyShipment",
+    "status": "Active",
+    "deepseeKpiSpec": {
+      "namespace": "SC",
+      "cube": "GiftlineSupplierPerformance",
+      "kpiMeasure": "OpenRiskValue",
+      "valueType": "raw",
+      "kpiDimensions": [{"name": "Supplier", "cubeDimension": "[Supplier].[H1].[SupplierId]"}]
+    }
+  }
+]

@@ -1,0 +1,195 @@
+# Giftline Command — Holiday Rush Control Tower
+
+**TL;DR:** Giftline Command turns the InterSystems Supply Chain Orchestrator (SCO) contest dataset into a Monday-morning operating queue for CrunchCo. Instead of only showing charts, it answers: **what should Sam do first, who owns it, what revenue is at stake, and which native SCO evidence proves it?** One command installs a local SCO Community Edition demo with a DeepSee supplier-performance cube, native Business KPIs, an IRIS REST FEFO lot API, a weather-driven humidity issue, and a polished control-tower UI.
+
+![Giftline Command dashboard](docs/dashboard.png)
+
+## Why this entry is different
+
+Most supply-chain dashboards stop at red/amber/green status. Giftline Command links five separate signals into one prioritized action queue:
+
+1. **Supplier reliability:** requested-date and committed-date on-time performance, late/incomplete orders, and open purchase value at risk.
+2. **Inventory expiry:** FEFO pressure split into expired, inside the 21-day no-ship window, 22–45 days, and healthy stock.
+3. **Revenue unblock:** BOM explosion across open gift-basket sales orders, so planners see which missing ingredient blocks the most revenue.
+4. **Inbound execution risk:** open purchase lines with no registered shipment movement are escalated before they become late receipts.
+5. **Weather/product exposure:** consecutive high outdoor humidity hours create a native SCO issue and quantify soft goods at risk.
+
+Every action includes an owner, impact, evidence, and concrete next step.
+
+## Architecture
+
+```text
+Official Holiday Rush CSVs
+        │
+        ▼
+install.py ──► SC_Data tables in SCO/IRIS
+        │
+        ├──► Giftline.SupplierFact (one scored fact per purchase order)
+        │         └──► GiftlineSupplierPerformance DeepSee cube
+        │                    └──► native SCO Business KPIs
+        │
+        ├──► Giftline.REST /giftline/next-lot
+        │         └──► FEFO API: skips expired and ≤21-day lots
+        │
+        ├──► humidity_alert.py
+        │         └──► WarehouseHumidity issue in SCO Issue Management
+        │
+        └──► control_tower.py + static UI
+                  └──► Monday action queue at http://127.0.0.1:8080
+```
+
+The control tower is intentionally thin: native SCO/IRIS objects own the durable evidence, while the Python service joins the signals and presents decisions. It uses only Python's standard library and the already-pulled SCO container image as its runtime, so there is no second application image to build or download.
+
+## Prerequisites
+
+- Docker with the Compose plugin (`docker compose version`)
+- Python 3.10+
+- Ability to pull `containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3`
+- About 4 GB free memory for the local demo
+- Internet access for the optional live weather lookup; without it, the installer automatically replays the bundled NWS archive
+
+## Install and run
+
+From a fresh clone:
+
+```bash
+git clone <your-fork-or-repo-url> giftline-command
+cd giftline-command
+python3 install.py
+```
+
+The installer is destructive only to the two local demo containers named `giftline-sco` and `giftline-control`. It:
+
+1. creates a random local service password in `.env` if one does not exist;
+2. starts SCO Community Edition;
+3. normalizes and loads all 17 official CSVs into native `SC_Data` tables;
+4. verifies row counts;
+5. compiles the IRIS REST, fact, and cube classes;
+6. computes supplier facts and builds the cube;
+7. creates a dedicated local demo service user;
+8. registers the Business KPIs;
+9. creates or verifies the humidity issue;
+10. verifies the FEFO REST API; and
+11. starts the dashboard.
+
+Expected time is roughly 3–6 minutes, dominated by the first image pull and IRIS startup.
+
+Open:
+
+- **Control tower:** <http://127.0.0.1:8080>
+- **IRIS REST root:** <http://127.0.0.1:52773/giftline>
+- **Management portal:** <http://127.0.0.1:52773/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC>
+
+The services bind to loopback (`127.0.0.1`) only.
+
+## Demo flow for judges
+
+1. Start at the control tower.
+2. Read the top answer: the first thing Sam should do.
+3. Compare the action queue priorities:
+   - humidity protection;
+   - ingredient unblocking by revenue exposure;
+   - missing supplier shipment commitments;
+   - FEFO rotation;
+   - supplier review.
+4. Use the **FEFO lot picker** with the prefilled `PART002`, `LOC-WARE-001`, `2026-12-11` values. It calls the native IRIS REST class and returns a positive-stock lot expiring after `asOf + 21 days`.
+5. Scroll to supplier performance. Golden Oven Bakery and Prairie Crunch Snacks stand out as unreliable on requested dates while still carrying substantial open purchase value.
+6. Inspect the native proof panel for the cube, KPI names, REST endpoint, and issue category.
+7. Optional: open the Management Portal and query the objects directly.
+
+### Useful verification commands
+
+```bash
+# Machine-readable control-tower report
+curl -s http://127.0.0.1:8080/api/monday | python3 -m json.tool
+
+# Dashboard-proxied native FEFO lookup
+curl -s 'http://127.0.0.1:8080/api/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11' | python3 -m json.tool
+
+# Offline deterministic tests
+python3 -m unittest discover -s verification -v
+
+# Installer's machine-readable proof
+cat verification/install-summary.json
+```
+
+## Native InterSystems implementation
+
+### DeepSee cube and supplier performance KPI
+
+`iris/Giftline.SupplierFact.cls` stores one scored fact per purchase order. `service/supplier_scoring.py` performs receipt matching at the order-line level: an order is complete only when every positive-quantity line is fully received. Requested and committed delivery performance are calculated separately.
+
+`iris/Giftline.SupplierCube.cls` exposes those facts as the `GiftlineSupplierPerformance` cube with supplier and bucket dimensions plus order-count, value-at-risk, and lateness measures. The installer builds the cube and registers three native Business KPIs:
+
+- `GiftlineRequestedOnTimePercent`
+- `GiftlineCommittedOnTimePercent`
+- `GiftlineOpenSupplierRiskValue`
+
+The deterministic baseline for the official snapshot is:
+
+- requested-date cohort: **1,006 on-time of 1,267 due orders** (`79.40%` aggregate KPI value)
+- committed-date cohort: **672 on-time of 1,277 due orders** (`52.62%` aggregate KPI value)
+- open supplier value at risk: **$2,151,392.50**
+
+The installer does not merely create the KPI definitions: it calls the SCO KPI value endpoint for each one and fails installation if a value cannot be read back.
+
+### FEFO inventory REST API
+
+`iris/Giftline.REST.cls` installs `/giftline` as an IRIS REST application. Its key endpoint is:
+
+```text
+GET /giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11
+```
+
+It validates inputs, queries positive inventory by expiration date, skips expired lots, and skips anything expiring within the next 21 days. This makes the warehouse rule executable instead of merely descriptive.
+
+### Humidity ingestion and issue creation
+
+`service/humidity_alert.py` fetches the National Weather Service point/hourly forecast for the warehouse coordinates. It looks for **two consecutive hours at or above 80% relative humidity**, then creates a deterministic `WarehouseHumidity` issue in SCO Issue Management. If the weather service is unreachable, it replays `service/nws-hourly-archive.json`, a real archived NWS response captured for the contest snapshot. Evidence is stored in the issue payload so the UI can link operational action to provenance.
+
+## Repository layout
+
+```text
+dataset/                    official contest CSV snapshot
+docs/dashboard.png          captured control-tower evidence
+iris/                       ObjectScript fact, cube, REST classes, KPI definitions
+service/control_tower.py    correlation engine and small HTTP server
+service/humidity_alert.py   NWS/archive humidity detector and SCO issue writer
+service/supplier_scoring.py deterministic supplier receipt scoring
+verification/               offline tests and installer proof
+web/                        dependency-free dashboard HTML/CSS/JS
+install.py                  reproducible one-command installer
+docker-compose.yml          local SCO + control-tower orchestration
+```
+
+## Reset, update, and uninstall
+
+```bash
+# Rebuild from scratch
+python3 install.py
+
+# Re-run setup without first removing containers
+python3 install.py --keep-existing
+
+# Stop the demo
+docker compose down
+
+# Stop and remove the demo data volume/container state as represented by compose
+docker compose down --remove-orphans
+```
+
+`.env` is generated locally and intentionally excluded from source control. `.env.example` documents the variable names only.
+
+## Troubleshooting
+
+| Symptom | Likely cause | Fix |
+|---|---|---|
+| Dashboard says data is unavailable | installer still running or SCO restarting | wait 30–60 seconds and refresh |
+| `401` from direct `/giftline` call | missing HTTP basic credentials | use the generated `.env` values or the dashboard proxy `/api/next-lot` |
+| Image pull fails | registry/network throttling | retry `python3 install.py`; no Docker Hub application image is required |
+| Port already in use | another local service on 8080/52773 | edit the published host ports in `docker-compose.yml` |
+| Weather lookup unavailable | offline environment or NWS outage | no action needed; bundled archive replay is automatic |
+
+## Data and licensing
+
+The application code is MIT licensed; see [LICENSE](LICENSE). The official contest dataset is included for reproducibility under its original MIT license in [CONTEST_DATASET_LICENSE](CONTEST_DATASET_LICENSE). Coordinates and product data are contest/demo data, not real customer data.

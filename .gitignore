@@ -1,0 +1,7 @@
+.env
+.build/
+__pycache__/
+*.pyc
+.DS_Store
+verification/full-install.log
+verification/install-summary.json

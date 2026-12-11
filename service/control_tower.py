@@ -447,7 +447,10 @@ class Handler(SimpleHTTPRequestHandler):
             sku = (query.get("sku") or ["PART002"])[0]
             location = (query.get("location") or ["LOC-WARE-001"])[0]
             as_of = (query.get("asOf") or [AS_OF.isoformat()])[0]
-            path = "/giftline/next-lot?" + urllib.parse.urlencode({"sku": sku, "location": location, "asOf": as_of})
+            params = {"sku": sku, "location": location, "asOf": as_of}
+            if query.get("minDays"):
+                params["minDays"] = query["minDays"][0]
+            path = "/giftline/next-lot?" + urllib.parse.urlencode(params)
             try:
                 self.send_json(IRIS.get_json(path))
             except urllib.error.HTTPError as exc:

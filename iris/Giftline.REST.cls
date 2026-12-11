@@ -39,23 +39,31 @@ ClassMethod Health() As %Status
     Quit ..Send("200 OK",body)
 }
 
-/// Return the earliest-expiring lot that can still ship after the three-week sellable window.
+/// Return the earliest-expiring lot that can still ship after the sellable window.
+/// The window defaults to 21 days (the contest's "within the next 3 weeks" rule) and can be
+/// changed per call with minDays=0..365. A lot expiring exactly on asOf + minDays is too soon.
 ClassMethod NextLot() As %Status
 {
     Set sku=..Param("sku")
     Set location=..Param("location")
     Set asOf=..Param("asOf")
+    Set minDays=..Param("minDays")
+    If minDays="" Set minDays=21
     If '(..CleanId(sku)&&..CleanId(location)&&..DateOnly(asOf)) {
         Quit ..SendError("400 Bad Request","invalid_parameters","sku, location and asOf=YYYY-MM-DD are required")
     }
+    If (minDays'?1.3N)||(minDays>365) {
+        Quit ..SendError("400 Bad Request","invalid_parameters","minDays must be a whole number from 0 to 365")
+    }
+    Set minDays=+minDays
     Set day=$ZDateH(asOf,3)
-    Set cutoff=$ZDate(day+22,3)_" 00:00:00"
+    Set cutoff=$ZDate(day+minDays+1,3)_" 00:00:00"
     Set sql="SELECT TOP 1 uid,CAST(expirationDate AS VARCHAR(19)),quantity,quantityUom FROM SC_Data.ProductInventory WHERE productId=? AND siteLocationId=? AND quantity>0 AND expirationDate>=CAST(? AS TIMESTAMP) ORDER BY expirationDate,uid"
     Set statement=##class(%SQL.Statement).%New()
     If $$$ISERR(statement.%Prepare(sql)) Quit ..SendError("500 Internal Server Error","inventory_query_failed","Inventory query could not be prepared")
     Set result=statement.%Execute(sku,location,cutoff)
     If '$IsObject(result) Quit ..SendError("500 Internal Server Error","inventory_query_failed","Inventory query returned no result")
-    If 'result.%Next() Quit ..SendError("404 Not Found","no_eligible_lot","No in-stock lot remains sellable beyond the three-week window")
+    If 'result.%Next() Quit ..SendError("404 Not Found","no_eligible_lot","No in-stock lot remains sellable beyond the requested window")
     If (result.%SQLCODE'=0)&(result.%SQLCODE'=100) Quit ..SendError("500 Internal Server Error","inventory_query_failed","Inventory query failed")
 
     Set body=##class(%DynamicObject).%New()
@@ -66,7 +74,8 @@ ClassMethod NextLot() As %Status
     Do body.%Set("expiresAt",result.%GetData(2),"string")
     Do body.%Set("quantity",result.%GetData(3),"number")
     Do body.%Set("unit",result.%GetData(4),"string")
-    Do body.%Set("rule","FEFO: positive stock, unexpired, and sellable beyond asOf + 21 days","string")
+    Do body.%Set("minDays",minDays,"number")
+    Do body.%Set("rule","FEFO: positive stock, unexpired, and sellable beyond asOf + "_minDays_" days","string")
     Quit ..Send("200 OK",body)
 }
 

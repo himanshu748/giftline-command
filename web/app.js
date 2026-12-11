@@ -71,6 +71,24 @@ function render(data) {
     data.demand.shortages.slice(0, 10).map(row => `<tr><td><strong>${esc(row.name)}</strong><br><small>${esc(row.sku)}</small></td><td>${units(row.shortUnits)}</td><td>${units(row.usableUnits)} / ${units(row.requiredUnits)}</td><td>${units(row.affectedOrders)}</td><td>${money(row.revenueAtStake)}</td></tr>`)
   );
 
+  const swap = data.swapDesk;
+  if (swap) {
+    const cmp = swap.comparison;
+    document.querySelector('#swap-metrics').innerHTML = [
+      metric('Store order lines packable', `${units(swap.summary.storeOrderLinesPackable)} of ${units(swap.summary.storeOrderLines)}`),
+      metric('Forecast baskets short, no swaps', units(cmp.forecastBasketsUnpackedWithoutSwaps), 'red'),
+      metric('Forecast baskets short, with swaps', units(cmp.forecastBasketsUnpackedWithSwaps), 'amber'),
+      metric('Net revenue protected', money(cmp.netRevenueProtected), 'blue'),
+      metric('Units saved from aging out', units(cmp.agedOutUnitsWithoutSwaps - cmp.agedOutUnitsWithSwaps)),
+    ].join('');
+    document.querySelector('#swap-table').innerHTML = table(
+      ['Basket', 'Swap', 'Lines', 'Baskets', 'First pack', 'Revenue', 'Soonest lots used'],
+      swap.cards.map(card => `<tr><td><strong>${esc(card.productName)}</strong><br><small>${esc(card.product)}</small></td><td>${card.swaps.map(s => `${esc(s.withName)} ×${esc(s.unitsPerBasket)}<br><small>instead of ${esc(s.replaceName)}</small>`).join('<br>')}</td><td>${units(card.lines)}</td><td>${units(card.baskets)}</td><td>${esc(card.firstShip)}</td><td>${money(card.revenue)}</td><td>${card.lots.slice(0, 2).map(l => `<small>${esc(String(l.lotId).slice(0, 12))} · ${esc(l.expiresAt)}</small>`).join('<br>')}</td></tr>`)
+    );
+    const slip = Object.entries(swap.supplierSlipDays).map(([k, v]) => `${k} +${v}d`).join(', ');
+    document.querySelector('#swap-note').textContent = `Inbound purchase orders are planned at their requested date plus each supplier's own 80th percentile slip (${slip}). Swap revenue per row can overlap with stock later baskets needed, so the net figure compares the whole plan with and without swaps.`;
+  }
+
   const issues = data.humidity.openIssues;
   document.querySelector('#humidity').innerHTML = issues.length ? issues.map(issue => `<div class="issue"><strong>${esc(issue.uid)}</strong><br>${esc(issue.description)}<br><small>Window: ${esc((issue.window || []).join(' → '))}<br>Peak outdoor RH: ${esc(issue.peakOutdoorRelativeHumidityPct)}%</small></div>`).join('') : '<p>No open humidity issue is registered.</p>';
   document.querySelector('#native-proof').innerHTML = `

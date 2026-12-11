@@ -100,12 +100,15 @@ def stage_csvs() -> dict[str, int]:
             columns += ["latitude", "longitude"]
         if table == "DemandPlan":
             columns += ["DailyDemand"]
-        with source.open(newline="", encoding="utf-8-sig") as inp, target.open("w", newline="", encoding="utf-8") as out:
-            reader = csv.DictReader(inp)
+        sources = [source]
+        if table == "BOM":
+            # Giftline's own dataset: alternate basket recipes in the official BOM layout.
+            sources.append(ROOT / "data" / "basket-substitutions.csv")
+        with target.open("w", newline="", encoding="utf-8") as out:
             writer = csv.DictWriter(out, fieldnames=columns, extrasaction="ignore")
             writer.writeheader()
             count = 0
-            for row in reader:
+            for row in (row for path in sources for row in csv.DictReader(path.open(newline="", encoding="utf-8-sig"))):
                 staged = {target_col: row.get(source_col, "") for source_col, target_col in mapping.items()}
                 if table == "BOM":
                     staged["isAlternate"] = bit(staged.get("isAlternate", ""))

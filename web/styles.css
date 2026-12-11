@@ -90,3 +90,5 @@ footer { color: var(--muted); padding: 20px 0 36px; font-size: 13px; }
   .hero, .grid.two, .grid.two-one { grid-template-columns: 1fr; }
   .metrics { grid-template-columns: repeat(2, 1fr); }
 }
+.badge.SWAP { background: rgba(255,160,90,.18); color: #ffb98a; }
+.panel.swap { margin-bottom: 24px; }

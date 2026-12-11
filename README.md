@@ -1,6 +1,6 @@
 # Giftline Command — Holiday Rush Control Tower
 
-**TL;DR:** Giftline Command turns the InterSystems Supply Chain Orchestrator (SCO) contest dataset into a Monday-morning operating queue for CrunchCo. Instead of only showing charts, it answers: **what should Sam do first, who owns it, what revenue is at stake, and which native SCO evidence proves it?** One command installs a local SCO Community Edition demo with a DeepSee supplier-performance cube, native Business KPIs, an IRIS REST FEFO lot API, a weather-driven humidity issue, and a polished control-tower UI.
+**TL;DR:** Giftline Command turns the InterSystems Supply Chain Orchestrator (SCO) contest dataset into Sam's Monday-morning operating queue for CrunchCo. It covers all four contest tasks (supplier on-time KPI on a DeepSee cube, a FEFO next-lot REST API, weather-driven humidity issues and a warehouse dashboard) and adds **Swap Desk**: when a late supplier leaves gift baskets short, it repacks them with alternate recipes stored in `SC_Data.BOM`, choosing the stock closest to its expiry cliff. On the official Dec 11 snapshot every open store order can be packed, and swaps protect **$90,845** of forecast basket revenue while **8,036** fewer units age out unsold.
 
 ![Giftline Command dashboard](docs/dashboard.png)
 
@@ -13,8 +13,33 @@ Most supply-chain dashboards stop at red/amber/green status. Giftline Command li
 3. **Revenue unblock:** BOM explosion across open gift-basket sales orders, so planners see which missing ingredient blocks the most revenue.
 4. **Inbound execution risk:** open purchase lines with no registered shipment movement are escalated before they become late receipts.
 5. **Weather/product exposure:** consecutive high outdoor humidity hours create a native SCO issue and quantify soft goods at risk.
+6. **Swap Desk:** short baskets are repacked with alternate recipes from `SC_Data.BOM`, using stock that would otherwise age out (details below).
 
 Every action includes an owner, impact, evidence, and concrete next step.
+
+## Swap Desk: the late supplier and the expiring stock are one problem
+
+Sam's late-supplier problem and expiring-stock problem pull in opposite directions: some ingredients are short because a supplier is late, while others sit in the warehouse until they cross the three-week no-ship line. In the Dec 11 snapshot that is literal. Candy canes, gingerbread cookies and dark chocolate Santas are short, while thousands of milk chocolate truffles, shortbread tins and peppermint bark expire in the next 22 to 45 days.
+
+Swap Desk (`service/swap_desk.py`) plans the warehouse lot by lot:
+
+1. **Promises first.** All open store order lines are planned in committed-ship-date order, then the demand plan (forecast net of orders already placed), spread day by day in packs of 10 baskets.
+2. **Real lots, real rule.** Each ingredient is drawn FEFO from actual lots, and a lot only counts if it stays sellable 21 days after that line's ship date. Open purchase orders arrive on their requested date plus that supplier's own 80th percentile slip, computed from the supplier fact table.
+3. **Swap only from surplus.** When a line is short, Swap Desk tries the alternate recipes in `SC_Data.BOM` (`isAlternate = 1`, `substituteFor`). It only takes substitute stock that no later basket needs for its own recipe, and among valid swaps it prefers the one that uses the soonest-expiring lots.
+4. **Honest net effect.** The whole plan runs twice, with and without swaps, and the dashboard shows the difference, not the sum of individual swaps.
+
+Results on the official snapshot (reproduced by `python3 -m unittest discover -s verification`):
+
+| Measure | Without swaps | With Swap Desk |
+|---|---|---|
+| Open store order lines packable | 812 of 812 | 812 of 812 |
+| Forecast baskets that cannot be packed | 4,500 | 3,007 |
+| Forecast revenue left unpacked | $244,100 | $153,255 |
+| Sellable units that age out unused | 41,348 | 33,312 |
+
+The swap rules are Giftline's own dataset: [`data/basket-substitutions.csv`](data/basket-substitutions.csv), 10 rows in the official `BOM.csv` layout that the installer loads into `SC_Data.BOM` next to the contest recipes. Each rule keeps the basket's theme (gingerbread cookies to butter sugar cookies or shortbread, dark chocolate Santas to milk chocolate truffles, candy canes to peppermint bark).
+
+`GET /api/promise?runs=40` adds a Monte Carlo view on top: each run draws every open purchase order's lateness from its supplier's history (orders never fully received count as 14 days late) and reports the chance each line can be packed on time, before and after swaps. The seed is fixed, so the numbers are repeatable.
 
 ## Architecture
 
@@ -88,14 +113,16 @@ The services bind to loopback (`127.0.0.1`) only.
 2. Read the top answer: the first thing Sam should do.
 3. Compare the action queue priorities:
    - humidity protection;
+   - the Swap Desk recipe change with the most revenue behind it;
    - ingredient unblocking by revenue exposure;
    - missing supplier shipment commitments;
    - FEFO rotation;
    - supplier review.
-4. Use the **FEFO lot picker** with the prefilled `PART002`, `LOC-WARE-001`, `2026-12-11` values. It calls the native IRIS REST class and returns a positive-stock lot expiring after `asOf + 21 days`.
-5. Scroll to supplier performance. Golden Oven Bakery and Prairie Crunch Snacks stand out as unreliable on requested dates while still carrying substantial open purchase value.
-6. Inspect the native proof panel for the cube, KPI names, REST endpoint, and issue category.
-7. Optional: open the Management Portal and query the objects directly.
+4. Open the **Swap Desk** panel: store orders are all packable, the forecast is not, and the table shows which swap to approve first, how many baskets it packs and which soon-to-expire lots it uses.
+5. Use the **FEFO lot picker** with the prefilled `PART002`, `LOC-WARE-001`, `2026-12-11` values. It calls the native IRIS REST class and returns a positive-stock lot expiring after `asOf + 21 days`.
+6. Scroll to supplier performance. Golden Oven Bakery and Prairie Crunch Snacks stand out as unreliable on requested dates while still carrying substantial open purchase value.
+7. Inspect the native proof panel for the cube, KPI names, REST endpoint, and issue category.
+8. Optional: open the Management Portal and query the objects directly.
 
 ### Useful verification commands
 
@@ -106,7 +133,13 @@ curl -s http://127.0.0.1:8080/api/monday | python3 -m json.tool
 # Dashboard-proxied native FEFO lookup
 curl -s 'http://127.0.0.1:8080/api/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11' | python3 -m json.tool
 
-# Offline deterministic tests
+# Swap Desk numbers, same JSON the dashboard uses
+curl -s http://127.0.0.1:8080/api/monday | python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin)['swapDesk']['comparison'], indent=2))"
+
+# Monte Carlo promise confidence (takes a few seconds)
+curl -s 'http://127.0.0.1:8080/api/promise?runs=40' | python3 -m json.tool | head -40
+
+# Offline deterministic tests (download the official CSVs on first run, no IRIS needed)
 python3 -m unittest discover -s verification -v
 
 # Installer's machine-readable proof
@@ -156,6 +189,8 @@ iris/                       ObjectScript fact, cube, REST classes, KPI definitio
 service/control_tower.py    correlation engine and small HTTP server
 service/humidity_alert.py   NWS/archive humidity detector and SCO issue writer
 service/supplier_scoring.py deterministic supplier receipt scoring
+service/swap_desk.py        FEFO lot planner, alternate-recipe swaps and Monte Carlo promise confidence
+data/                       Giftline's own dataset: basket substitution rules in BOM layout
 verification/               offline tests and installer proof
 web/                        dependency-free dashboard HTML/CSS/JS
 install.py                  reproducible one-command installer

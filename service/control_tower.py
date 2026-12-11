@@ -22,6 +22,8 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any
 
+import swap_desk
+
 ROOT = Path(__file__).resolve().parent
 WEB = ROOT.parent / "web"
 AS_OF = dt.date(2026, 12, 11)
@@ -94,7 +96,8 @@ def fetch_data() -> dict[str, list[dict[str, Any]]]:
         "inventory": IRIS.query("SELECT uid,siteLocationId,productId,quantity,quantityUom,expirationDate FROM SC_Data.ProductInventory WHERE quantity>0"),
         "products": IRIS.query("SELECT uid,name,type,productCategory,productFamily FROM SC_Data.Product"),
         "bom": IRIS.query("SELECT uid,productId,itemId,quantity,isAlternate,substituteFor FROM SC_Data.BOM"),
-        "openSales": IRIS.query("SELECT o.uid AS orderId,o.customerId,o.orderValue,o.requestedDeliveryDate,o.committedDeliveryDate,l.uid AS lineId,l.productId,l.quantity,l.value FROM SC_Data.SalesOrder o JOIN SC_Data.SalesOrderLine l ON l.salesOrderId=o.uid WHERE o.orderStatus='Open'"),
+        "openSales": IRIS.query("SELECT o.uid AS orderId,o.customerId,o.orderValue,o.requestedDeliveryDate,o.committedDeliveryDate,o.requestedShipDate,o.committedShipDate,l.uid AS lineId,l.productId,l.quantity,l.value FROM SC_Data.SalesOrder o JOIN SC_Data.SalesOrderLine l ON l.salesOrderId=o.uid WHERE o.orderStatus='Open'"),
+        "demandPlan": IRIS.query("SELECT productId,locationId,startDate,timeFrameDays,quantity FROM SC_Data.DemandPlan"),
         "openPurchase": IRIS.query("SELECT po.uid AS orderId,po.supplierId,po.orderValue,po.requestedDeliveryDate,pol.uid AS lineId,pol.productId,pol.quantity FROM SC_Data.PurchaseOrder po JOIN SC_Data.PurchaseOrderLine pol ON pol.purchaseOrderId=po.uid WHERE po.orderStatus='Open'"),
         "supplyShipments": IRIS.query("SELECT uid,supplierId,status,updatedEta,estimatedTimeOfArrival,deliveredDateTime,requestedTimeOfArrival,committedTimeOfArrival FROM SC_Data.SupplyShipment"),
         "supplyLines": IRIS.query("SELECT supplyShipmentId,purchaseOrderId,purchaseOrderLineId,productId,quantityShipped FROM SC_Data.SupplyShipmentLine"),
@@ -360,6 +363,37 @@ def build_actions(suppliers: list[dict[str, Any]], expiry: dict[str, Any], deman
     return sorted(actions, key=lambda row: row["priority"], reverse=True)[:8]
 
 
+def swap_inputs(data: dict[str, list[dict[str, Any]]], products: dict[str, dict[str, Any]]) -> dict[str, Any]:
+    return {
+        "bom": data["bom"],
+        "inventory": data["inventory"],
+        "open_sales": data["openSales"],
+        "open_purchase": data["openPurchase"],
+        "facts": data["facts"],
+        "products": products,
+        "demand_plan": data["demandPlan"],
+        "as_of": AS_OF,
+    }
+
+
+def swap_action(swap: dict[str, Any]) -> dict[str, Any] | None:
+    cards = swap.get("cards") or []
+    net = swap["comparison"]["netRevenueProtected"]
+    if not cards or net <= 0:
+        return None
+    top = cards[0]
+    change = "; ".join(f"{s['withName']} for {s['replaceName']}" for s in top["swaps"])
+    return {
+        "type": "SWAP",
+        "priority": 94,
+        "title": f"Approve the {top['productName']} swap: {change}",
+        "impact": f"${net:,.0f} of forecast basket revenue packable instead of stuck; {int(swap['comparison']['agedOutUnitsWithoutSwaps'] - swap['comparison']['agedOutUnitsWithSwaps']):,} fewer units aging out",
+        "owner": "Sam (recipe change) and packing lead",
+        "evidence": [f"{len(cards)} swap recipes from SC_Data.BOM alternates", f"First swapped pack {top['firstShip']}, {int(top['baskets']):,} baskets", "Every swapped lot stays sellable 21 days past its ship date"],
+        "nextStep": "Tell the stores about the substitute item, then print the swap pick list for the first pack date.",
+    }
+
+
 def build_report() -> dict[str, Any]:
     data = fetch_data()
     products = product_index(data["products"])
@@ -368,7 +402,11 @@ def build_report() -> dict[str, Any]:
     demand = demand_shortages(data["openSales"], data["bom"], data["inventory"], products)
     inbound = inbound_analysis(data["openPurchase"], data["supplyLines"], data["supplyShipments"], products, suppliers)
     humidity = humidity_analysis(data["issues"], data["inventory"], products)
+    swap = swap_desk.compare(**swap_inputs(data, products))
     actions = build_actions(suppliers, expiry, demand, inbound, humidity)
+    extra = swap_action(swap)
+    if extra:
+        actions = sorted(actions + [extra], key=lambda row: row["priority"], reverse=True)[:8]
     return {
         "generatedAt": dt.datetime.now(dt.timezone.utc).isoformat(),
         "scenarioAsOf": AS_OF.isoformat(),
@@ -386,11 +424,20 @@ def build_report() -> dict[str, Any]:
         "demand": demand,
         "inbound": inbound[:20],
         "humidity": humidity,
+        "swapDesk": {
+            "summary": swap["summary"],
+            "comparison": swap["comparison"],
+            "cards": swap["cards"][:8],
+            "stillBlocked": swap["stillBlocked"][:6],
+            "supplierSlipDays": swap["supplierSlipDays"],
+            "rules": swap["rules"],
+        },
         "nativeProof": {
             "cube": "GiftlineSupplierPerformance",
             "businessKpis": ["GiftlineRequestedOnTimePercent", "GiftlineCommittedOnTimePercent", "GiftlineOpenSupplierRiskValue"],
             "restApi": "/giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11",
             "issueCategory": "WarehouseHumidity",
+            "swapRules": "SC_Data.BOM rows with isAlternate=1 and substituteFor",
             "sourceTables": len(data["facts"]),
         },
     }
@@ -413,6 +460,20 @@ def report() -> dict[str, Any]:
     if SNAPSHOT.error:
         result["staleBecause"] = SNAPSHOT.error
     return result
+
+
+PROMISE_CACHE: dict[str, Any] = {"at": 0.0, "body": None}
+
+
+def promise_report(runs: int) -> dict[str, Any]:
+    now = time.monotonic()
+    cached = PROMISE_CACHE["body"]
+    if cached is not None and cached.get("runs") == runs and now - PROMISE_CACHE["at"] < 600:
+        return cached
+    data = fetch_data()
+    body = swap_desk.promise_confidence(**swap_inputs(data, product_index(data["products"])), runs=runs)
+    PROMISE_CACHE.update(at=now, body=body)
+    return body
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -439,6 +500,17 @@ class Handler(SimpleHTTPRequestHandler):
         if parsed.path == "/api/monday":
             try:
                 self.send_json(report())
+            except Exception as exc:
+                self.send_json({"error": "iris_unavailable", "message": str(exc)}, 503)
+            return
+        if parsed.path == "/api/promise":
+            query = urllib.parse.parse_qs(parsed.query)
+            try:
+                runs = max(5, min(200, int((query.get("runs") or ["40"])[0])))
+            except ValueError:
+                runs = 40
+            try:
+                self.send_json(promise_report(runs))
             except Exception as exc:
                 self.send_json({"error": "iris_unavailable", "message": str(exc)}, 503)
             return

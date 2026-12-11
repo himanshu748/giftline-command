@@ -46,6 +46,16 @@
       </article>
     </section>
 
+    <section class="panel swap">
+      <div class="panel-heading">
+        <div><p class="eyebrow">Swap Desk</p><h2>Pack the short baskets with stock that is about to age out</h2></div>
+      </div>
+      <p>Store orders are planned first, then the demand forecast, lot by lot (FEFO). When a late supplier leaves a basket short, Swap Desk tries the alternate recipes stored in <code>SC_Data.BOM</code> and picks the one that uses the soonest-expiring stock that is still sellable 21 days after the ship date.</p>
+      <div id="swap-metrics" class="metrics"></div>
+      <div class="table-wrap"><table id="swap-table"></table></div>
+      <p id="swap-note" class="owner"></p>
+    </section>
+
     <section class="grid two">
       <article class="panel">
         <p class="eyebrow">Supplier performance</p>

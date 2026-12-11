@@ -18,6 +18,8 @@ import urllib.error
 import urllib.request
 import base64
 
+from fetch_dataset import fetch_dataset
+
 ROOT = Path(__file__).resolve().parent
 DATASET = ROOT / "dataset"
 BUILD = ROOT / ".build"
@@ -299,6 +301,9 @@ def main() -> None:
         docker_compose("down", "--remove-orphans", timeout=60)
     docker_compose("up", "-d", "sco", timeout=240)
     wait_for_iris("giftline-sco")
+
+    print("Fetching the official CrunchCo snapshot (pinned commit, SHA-256 checked)...")
+    fetch_dataset(DATASET)
 
     print("Loading CrunchCo snapshot into native SC_Data tables...")
     counts = stage_csvs()

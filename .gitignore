@@ -5,3 +5,6 @@ __pycache__/
 .DS_Store
 verification/full-install.log
 verification/install-summary.json
+
+# Official contest CSVs are downloaded by fetch_dataset.py, not committed
+dataset/

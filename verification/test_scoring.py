@@ -8,16 +8,18 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "service"))
+sys.path.insert(0, str(ROOT))
 
 from control_tower import demand_shortages  # noqa: E402
 from humidity_alert import evaluate_archive  # noqa: E402
 from supplier_scoring import score_supplier_facts  # noqa: E402
+from fetch_dataset import fetch_dataset  # noqa: E402
 
 
 class SupplierScoringTest(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.facts = score_supplier_facts(ROOT / "dataset")
+        cls.facts = score_supplier_facts(fetch_dataset(ROOT / "dataset", quiet=True))
 
     def test_cohort_size(self):
         self.assertEqual(len(self.facts), 1510)

@@ -46,14 +46,14 @@ The control tower is intentionally thin: native SCO/IRIS objects own the durable
 - Python 3.10+
 - Ability to pull `containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3`
 - About 4 GB free memory for the local demo
-- Internet access for the optional live weather lookup; without it, the installer automatically replays the bundled NWS archive
+- Internet access on first install to download the official contest dataset (17 CSVs from a pinned commit of `isc-chlangle/sc-developer-contest-setup`, SHA-256 checked) and for the optional live weather lookup; without weather access, the installer automatically replays the bundled NWS archive
 
 ## Install and run
 
 From a fresh clone:
 
 ```bash
-git clone <your-fork-or-repo-url> giftline-command
+git clone https://github.com/himanshu748/giftline-command.git
 cd giftline-command
 python3 install.py
 ```
@@ -62,7 +62,7 @@ The installer is destructive only to the two local demo containers named `giftli
 
 1. creates a random local service password in `.env` if one does not exist;
 2. starts SCO Community Edition;
-3. normalizes and loads all 17 official CSVs into native `SC_Data` tables;
+3. downloads the official CrunchCo CSVs into `dataset/` (pinned commit, checksums verified, skipped when already present) and loads all 17 into native `SC_Data` tables;
 4. verifies row counts;
 5. compiles the IRIS REST, fact, and cube classes;
 6. computes supplier facts and builds the cube;
@@ -141,7 +141,7 @@ The installer does not merely create the KPI definitions: it calls the SCO KPI v
 GET /giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11
 ```
 
-It validates inputs, queries positive inventory by expiration date, skips expired lots, and skips anything expiring within the next 21 days. This makes the warehouse rule executable instead of merely descriptive.
+It validates inputs, queries positive inventory by expiration date, skips expired lots, and skips anything expiring within the next 21 days. A lot that expires exactly on day 21 counts as too soon. The window is a parameter: add `minDays=14` (0 to 365) to try a different shipping horizon. This makes the warehouse rule executable instead of merely descriptive.
 
 ### Humidity ingestion and issue creation
 
@@ -150,7 +150,7 @@ It validates inputs, queries positive inventory by expiration date, skips expire
 ## Repository layout
 
 ```text
-dataset/                    official contest CSV snapshot
+fetch_dataset.py            downloads the official contest CSVs into dataset/ (not committed)
 docs/dashboard.png          captured control-tower evidence
 iris/                       ObjectScript fact, cube, REST classes, KPI definitions
 service/control_tower.py    correlation engine and small HTTP server
@@ -192,4 +192,4 @@ docker compose down --remove-orphans
 
 ## Data and licensing
 
-The application code is MIT licensed; see [LICENSE](LICENSE). The official contest dataset is included for reproducibility under its original MIT license in [CONTEST_DATASET_LICENSE](CONTEST_DATASET_LICENSE). Coordinates and product data are contest/demo data, not real customer data.
+The application code is MIT licensed; see [LICENSE](LICENSE). The official contest dataset is downloaded at install time from the organizers' repository, as they requested, and is used under its original MIT license in [CONTEST_DATASET_LICENSE](CONTEST_DATASET_LICENSE). Coordinates and product data are contest/demo data, not real customer data.

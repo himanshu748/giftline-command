@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Export generator="Cache" version="25">
+  <Document name="giftline-command.ZPM">
+    <Module>
+      <Name>giftline-command</Name>
+      <Version>1.0.0</Version>
+      <Description>Giftline Command for InterSystems Supply Chain Orchestrator: supplier on-time cube and KPIs, FEFO next-lot REST API, Swap Desk in Embedded Python and a native dashboard. Install into the SC namespace of SCO.</Description>
+      <Keywords>supply chain,SCO,FEFO,embedded python,deepsee</Keywords>
+      <Packaging>module</Packaging>
+      <SourcesRoot>iris</SourcesRoot>
+      <Resource Name="Giftline.PKG"/>
+      <FileCopy Name="service/swap_desk.py" Target="${mgrdir}python/giftline_swap_desk.py"/>
+      <Invoke Class="Giftline.REST" Method="Install" Phase="Activate" When="After"/>
+    </Module>
+  </Document>
+</Export>

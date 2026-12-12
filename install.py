@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -174,21 +175,65 @@ def verify_counts(container: str, counts: dict[str, int]) -> None:
         raise RuntimeError(f"Loaded row counts differ from the fixture: {missing}")
 
 
-def compile_classes(container: str) -> None:
-    ordered = ["Giftline.SupplierFact.cls", "Giftline.SupplierCube.cls", "Giftline.SwapProposal.cls", "Giftline.SwapDesk.cls",
-               "Giftline.SwapKPI.cls", "Giftline.Dashboard.cls", "Giftline.REST.cls"]
+IPM_VERSION = "0.10.11"
+IPM_INSTALLER = f"https://pm.community.intersystems.com/packages/zpm/{IPM_VERSION}/installer"
+IPM_INSTALLER_SHA256 = "dd992e92e0958c5cbcb304d7cb73abece561a1b35e76bf1e83746e5fdc070908"
+
+
+def ensure_ipm(container: str) -> bool:
+    """Install InterSystems Package Manager into %SYS if it is missing. Returns False if it can't be fetched."""
+    probe = run(["docker", "exec", "-i", container, "iris", "session", "IRIS", "-U", "SC"],
+                input_text='write "IPM:",##class(%Dictionary.CompiledClass).%ExistsId("%IPM.Main"),!\nhalt\n', timeout=60)
+    if "IPM:1" in probe.stdout:
+        return True
+    BUILD.mkdir(parents=True, exist_ok=True)
+    target = BUILD / "zpm-installer.xml"
+    try:
+        with urllib.request.urlopen(IPM_INSTALLER, timeout=60) as response:
+            payload = response.read()
+    except (urllib.error.URLError, OSError) as error:
+        print(f"IPM installer unavailable ({error}); compiling the classes directly instead.")
+        return False
+    if hashlib.sha256(payload).hexdigest() != IPM_INSTALLER_SHA256:
+        raise RuntimeError("IPM installer checksum mismatch; refusing to load it")
+    target.write_bytes(payload)
+    run(["docker", "cp", str(target), f"{container}:/tmp/zpm-installer.xml"])
+    iris(container, [
+        'set sc=$SYSTEM.OBJ.Load("/tmp/zpm-installer.xml","ck")',
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:ipm-install",! halt',
+        'zpm "enable -map -globally"',
+    ], namespace="%SYS", timeout=300)
+    return True
+
+
+def compile_classes(container: str) -> str:
+    """Install Giftline's IRIS code as an IPM module (module.xml); fall back to a direct compile without IPM."""
+    if ensure_ipm(container):
+        run(["docker", "exec", "-u", "root", container, "rm", "-rf", "/tmp/giftline-module"])
+        run(["docker", "exec", container, "mkdir", "-p", "/tmp/giftline-module/service"])
+        run(["docker", "cp", str(ROOT / "module.xml"), f"{container}:/tmp/giftline-module/module.xml"])
+        run(["docker", "cp", str(ROOT / "iris"), f"{container}:/tmp/giftline-module/iris"])
+        run(["docker", "cp", str(ROOT / "service" / "swap_desk.py"), f"{container}:/tmp/giftline-module/service/swap_desk.py"])
+        result = run(["docker", "exec", "-i", container, "iris", "session", "IRIS", "-U", "SC"],
+                     input_text='zpm "load /tmp/giftline-module"\nhalt\n', timeout=300)
+        if "giftline-command]\tActivate SUCCESS" not in result.stdout or "ERROR" in result.stdout:
+            tail = "\n".join(result.stdout.splitlines()[-12:])
+            raise RuntimeError("IPM module install failed\n" + tail)
+        return f"IPM {IPM_VERSION} (zpm load of module.xml)"
+    ordered = ["SupplierFact.cls", "SupplierCube.cls", "SwapProposal.cls", "SwapDesk.cls", "SwapKPI.cls", "Dashboard.cls", "REST.cls"]
     # Swap Desk's planner runs inside IRIS through Embedded Python; mgr/python is on its path.
     run(["docker", "cp", str(ROOT / "service" / "swap_desk.py"), f"{container}:/usr/irissys/mgr/python/giftline_swap_desk.py"])
     commands = []
     for filename in ordered:
-        source = ROOT / "iris" / filename
-        target = f"/tmp/{filename}"
+        source = ROOT / "iris" / "Giftline" / filename
+        target = f"/tmp/Giftline.{filename}"
         run(["docker", "cp", str(source), f"{container}:{target}"])
         commands.extend([
             f"set sc=$SYSTEM.OBJ.Load({os_quote(target)},\"ck\")",
             'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:compile:' + filename + '",! halt',
         ])
     iris(container, commands, timeout=120)
+    return "direct compile (IPM unavailable)"
 
 
 def write_fact_csv() -> int:
@@ -333,7 +378,7 @@ def main() -> None:
     verify_counts("giftline-sco", counts)
 
     print("Compiling Giftline IRIS classes...")
-    compile_classes("giftline-sco")
+    packaging = compile_classes("giftline-sco")
     fact_count = load_supplier_facts("giftline-sco")
     print("Running Swap Desk inside IRIS and building the native dashboard...")
     build_swap_desk_and_dashboard("giftline-sco")
@@ -358,6 +403,7 @@ def main() -> None:
         "sampleNextLot": next_lot,
         "humidity": weather,
         "swapDesk": swap,
+        "packaging": packaging,
         "nativeDashboard": "http://127.0.0.1:52773/csp/sc/_DeepSee.UserPortal.DashboardViewer.zen?DASHBOARD=Giftline/Sam%20Monday%20Morning.dashboard",
     }
     (ROOT / "verification" / "install-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True))

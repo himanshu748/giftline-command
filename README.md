@@ -89,7 +89,7 @@ The installer is destructive only to the two local demo containers named `giftli
 2. starts SCO Community Edition;
 3. downloads the official CrunchCo CSVs into `dataset/` (pinned commit, checksums verified, skipped when already present) and loads all 17 into native `SC_Data` tables;
 4. verifies row counts;
-5. compiles the IRIS REST, fact, cube, Swap Desk and dashboard classes, and copies the Swap Desk planner into IRIS's Embedded Python path;
+5. installs IPM 0.10.11 from the InterSystems package registry (checksum verified) and loads Giftline as the `giftline-command` IPM module: the IRIS classes, the `/giftline` REST app and the Swap Desk planner in IRIS's Embedded Python path;
 6. computes supplier facts and builds the cube;
 7. runs Swap Desk inside IRIS with Embedded Python and builds the native SCO dashboard;
 8. creates a dedicated local demo service user;
@@ -100,7 +100,7 @@ The installer is destructive only to the two local demo containers named `giftli
 
 Expected time is roughly 3–6 minutes, dominated by the first image pull and IRIS startup.
 
-Last verified on Dec 12, 2026 from a clean clone on Linux (Docker 29, SCO Community 2026.1-1.7.3): the installer finished, the `/giftline/next-lot` checks above passed, and `/api/monday` returned the Swap Desk figures in this README straight from the SCO tables.
+Last verified on Dec 12, 2026 from a clean clone on Linux (Docker 29, SCO Community 2026.1-1.7.3): the installer added IPM and loaded the `giftline-command` module, the `/giftline/next-lot` checks above passed, `/giftline/swap-desk` and `/api/monday` returned the Swap Desk figures in this README straight from the SCO tables, and the native dashboard was saved with its 5 widgets.
 
 Open:
 
@@ -157,9 +157,9 @@ cat verification/install-summary.json
 
 ### DeepSee cube and supplier performance KPI
 
-`iris/Giftline.SupplierFact.cls` stores one scored fact per purchase order. `service/supplier_scoring.py` performs receipt matching at the order-line level: an order is complete only when every positive-quantity line is fully received. Requested and committed delivery performance are calculated separately.
+`iris/Giftline/SupplierFact.cls` stores one scored fact per purchase order. `service/supplier_scoring.py` performs receipt matching at the order-line level: an order is complete only when every positive-quantity line is fully received. Requested and committed delivery performance are calculated separately.
 
-`iris/Giftline.SupplierCube.cls` exposes those facts as the `GiftlineSupplierPerformance` cube with supplier and bucket dimensions plus order-count, value-at-risk, and lateness measures. The installer builds the cube and registers three native Business KPIs:
+`iris/Giftline/SupplierCube.cls` exposes those facts as the `GiftlineSupplierPerformance` cube with supplier and bucket dimensions plus order-count, value-at-risk, and lateness measures. The installer builds the cube and registers three native Business KPIs:
 
 - `GiftlineRequestedOnTimePercent`
 - `GiftlineCommittedOnTimePercent`
@@ -175,7 +175,7 @@ The installer does not merely create the KPI definitions: it calls the SCO KPI v
 
 ### FEFO inventory REST API
 
-`iris/Giftline.REST.cls` installs `/giftline` as an IRIS REST application. Its key endpoint is:
+`iris/Giftline/REST.cls` installs `/giftline` as an IRIS REST application. Its key endpoint is:
 
 ```text
 GET /giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11
@@ -187,15 +187,25 @@ It validates inputs, queries positive inventory by expiration date, skips expire
 
 `service/humidity_alert.py` fetches the National Weather Service point/hourly forecast for the warehouse coordinates. It looks for **two consecutive hours at or above 80% relative humidity**, then creates a deterministic `WarehouseHumidity` issue in SCO Issue Management. If the weather service is unreachable, it replays `service/nws-hourly-archive.json`, a real archived NWS response captured for the contest snapshot. Evidence is stored in the issue payload so the UI can link operational action to provenance.
 
+### IPM package
+
+`module.xml` packages Giftline's IRIS side as the `giftline-command` module: every class under `iris/Giftline/`, the `/giftline` REST web app and the Swap Desk planner, copied to `mgr/python/giftline_swap_desk.py` for Embedded Python. The SCO image doesn't ship IPM, so `install.py` adds it first. To load the module by hand into an SCO instance that already has IPM, from the repo folder inside the container:
+
+```
+SC> zpm "load /path/to/giftline-command"
+```
+
+The module holds the code. The CrunchCo data, cube build, Swap Desk run and dashboard come from `install.py`, since they need the contest dataset loaded first.
+
 ### Swap Desk in Embedded Python
 
-`iris/Giftline.SwapDesk.cls` has a `Run()` class method written in Python (`[ Language = python ]`). It reads `SC_Data` straight from IRIS with `iris.sql`, runs the same planner as `service/swap_desk.py` (copied into IRIS as `giftline_swap_desk`), saves one row per recommended recipe change in `Giftline.SwapProposal` and returns the comparison as JSON. `GET /giftline/swap-desk` calls it. On the official snapshot it returns the same $90,845.07 and 8,036 units as the control tower, in about 0.3 seconds inside the SCO container.
+`iris/Giftline/SwapDesk.cls` has a `Run()` class method written in Python (`[ Language = python ]`). It reads `SC_Data` straight from IRIS with `iris.sql`, runs the same planner as `service/swap_desk.py` (copied into IRIS as `giftline_swap_desk`), saves one row per recommended recipe change in `Giftline.SwapProposal` and returns the comparison as JSON. `GET /giftline/swap-desk` calls it. On the official snapshot it returns the same $90,845.07 and 8,036 units as the control tower, in about 0.3 seconds inside the SCO container.
 
 ### Native SCO dashboard
 
-`iris/Giftline.Dashboard.cls` builds the "Giftline/Sam Monday Morning" dashboard in the SCO user portal from the contest cubes and Giftline's KPIs, with five widgets:
+`iris/Giftline/Dashboard.cls` builds the "Giftline/Sam Monday Morning" dashboard in the SCO user portal from the contest cubes and Giftline's KPIs, with five widgets:
 
-- Swap Desk recipe changes (the `GiftlineSwapDesk` KPI in `iris/Giftline.SwapKPI.cls`, read from `Giftline.SwapProposal`)
+- Swap Desk recipe changes (the `GiftlineSwapDesk` KPI in `iris/Giftline/SwapKPI.cls`, read from `Giftline.SwapProposal`)
 - supplier on-time %, requested vs committed (`GiftlineSupplierPerformance` cube)
 - inventory by expiration status (`ProductInventoryCube`)
 - open orders against their committed ship date (`SalesOrderCube`)
@@ -210,7 +220,7 @@ The installer checks that all four pivot queries run and the KPI returns rows. T
 | Own dataset (3) | `data/basket-substitutions.csv`, loaded into `SC_Data.BOM` |
 | Embedded Python (3) | `Giftline.SwapDesk.Run()`, served at `/giftline/swap-desk` |
 | Docker (2) | `docker-compose.yml` + `install.py` |
-| IPM (2) | not yet: the SCO image has no IPM and the package hasn't been tested |
+| IPM (2) | `module.xml`, the `giftline-command` module, installed with `zpm "load"` by `install.py` |
 | Online demo (2) | not yet |
 | BI: Power BI or Tableau (3) | not used |
 | Video (3) | planned, script in `docs/demo-script.md` |
@@ -221,7 +231,9 @@ The installer checks that all four pivot queries run and the KPI returns rows. T
 ```text
 fetch_dataset.py            downloads the official contest CSVs into dataset/ (not committed)
 docs/dashboard.png          captured control-tower evidence
-iris/                       ObjectScript fact, cube, REST, KPI and dashboard classes, plus the Embedded Python Swap Desk
+module.xml                  IPM module definition (giftline-command)
+iris/Giftline/              ObjectScript fact, cube, REST, KPI and dashboard classes, plus the Embedded Python Swap Desk
+iris/kpi-definitions.json   SCO Business KPI definitions
 docs/demo-script.md         script for the under-5-minute demo video
 service/control_tower.py    correlation engine and small HTTP server
 service/humidity_alert.py   NWS/archive humidity detector and SCO issue writer

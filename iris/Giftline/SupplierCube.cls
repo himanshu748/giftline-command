@@ -1,4 +1,4 @@
-Class Giftline.SupplierCube Extends %DeepSee.CubeDefinition
+Class Giftline.SupplierCube Extends %DeepSee.CubeDefinition [ DependsOn = Giftline.SupplierFact ]
 {
 
 XData Cube [ XMLNamespace = "http://www.intersystems.com/deepsee" ]

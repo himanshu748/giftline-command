@@ -99,6 +99,8 @@ The installer is destructive only to the two local demo containers named `giftli
 
 Expected time is roughly 3–6 minutes, dominated by the first image pull and IRIS startup.
 
+Last verified on Dec 12, 2026 from a clean clone on Linux (Docker 29, SCO Community 2026.1-1.7.3): the installer finished, the `/giftline/next-lot` checks above passed, and `/api/monday` returned the Swap Desk figures in this README straight from the SCO tables.
+
 Open:
 
 - **Control tower:** <http://127.0.0.1:8080>

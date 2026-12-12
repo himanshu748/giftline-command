@@ -12,6 +12,7 @@ XData UrlMap [ XMLNamespace = "http://www.intersystems.com/urlmap" ]
     <Route Url="/health" Method="GET" Call="Health"/>
     <Route Url="/next-lot" Method="GET" Call="NextLot"/>
     <Route Url="/supplier-facts" Method="GET" Call="SupplierFacts"/>
+    <Route Url="/swap-desk" Method="GET" Call="SwapDesk"/>
 </Routes>
 }
 
@@ -77,6 +78,24 @@ ClassMethod NextLot() As %Status
     Do body.%Set("minDays",minDays,"number")
     Do body.%Set("rule","FEFO: positive stock, unexpired, and sellable beyond asOf + "_minDays_" days","string")
     Quit ..Send("200 OK",body)
+}
+
+/// Run Swap Desk inside IRIS (Embedded Python) and return the plan with and without swaps.
+ClassMethod SwapDesk() As %Status
+{
+    Set asOf=..Param("asOf")
+    If asOf="" Set asOf="2026-12-11"
+    If '..DateOnly(asOf) Quit ..SendError("400 Bad Request","invalid_parameters","asOf must be YYYY-MM-DD")
+    Try {
+        Set json=##class(Giftline.SwapDesk).Run(asOf)
+    } Catch ex {
+        Quit
+    }
+    If $Get(json)="" Quit ..SendError("500 Internal Server Error","swap_desk_failed","Swap Desk could not run inside IRIS")
+    Set %response.Status="200 OK"
+    Set %response.ContentType="application/json"
+    Write json
+    Quit $$$OK
 }
 
 /// Read back the scored supplier facts used by the native cube.

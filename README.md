@@ -89,13 +89,14 @@ The installer is destructive only to the two local demo containers named `giftli
 2. starts SCO Community Edition;
 3. downloads the official CrunchCo CSVs into `dataset/` (pinned commit, checksums verified, skipped when already present) and loads all 17 into native `SC_Data` tables;
 4. verifies row counts;
-5. compiles the IRIS REST, fact, and cube classes;
+5. compiles the IRIS REST, fact, cube, Swap Desk and dashboard classes, and copies the Swap Desk planner into IRIS's Embedded Python path;
 6. computes supplier facts and builds the cube;
-7. creates a dedicated local demo service user;
-8. registers the Business KPIs;
-9. creates or verifies the humidity issue;
-10. verifies the FEFO REST API; and
-11. starts the dashboard.
+7. runs Swap Desk inside IRIS with Embedded Python and builds the native SCO dashboard;
+8. creates a dedicated local demo service user;
+9. registers the Business KPIs;
+10. creates or verifies the humidity issue;
+11. verifies the FEFO and Swap Desk REST APIs; and
+12. starts the control tower.
 
 Expected time is roughly 3–6 minutes, dominated by the first image pull and IRIS startup.
 
@@ -105,6 +106,7 @@ Open:
 
 - **Control tower:** <http://127.0.0.1:8080>
 - **IRIS REST root:** <http://127.0.0.1:52773/giftline>
+- **Native SCO dashboard:** <http://127.0.0.1:52773/csp/sc/_DeepSee.UserPortal.DashboardViewer.zen?DASHBOARD=Giftline/Sam%20Monday%20Morning.dashboard>
 - **Management portal:** <http://127.0.0.1:52773/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC>
 
 The services bind to loopback (`127.0.0.1`) only.
@@ -137,6 +139,9 @@ curl -s 'http://127.0.0.1:8080/api/next-lot?sku=PART002&location=LOC-WARE-001&as
 
 # Swap Desk numbers, same JSON the dashboard uses
 curl -s http://127.0.0.1:8080/api/monday | python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin)['swapDesk']['comparison'], indent=2))"
+
+# Swap Desk computed inside IRIS by Embedded Python (run `set -a; . ./.env; set +a` first)
+curl -s -u "$GIFTLINE_IRIS_USER:$GIFTLINE_IRIS_PASSWORD" 'http://127.0.0.1:52773/giftline/swap-desk?asOf=2026-12-11' | python3 -m json.tool | head -30
 
 # Monte Carlo promise confidence (takes a few seconds)
 curl -s 'http://127.0.0.1:8080/api/promise?runs=40' | python3 -m json.tool | head -40
@@ -182,12 +187,42 @@ It validates inputs, queries positive inventory by expiration date, skips expire
 
 `service/humidity_alert.py` fetches the National Weather Service point/hourly forecast for the warehouse coordinates. It looks for **two consecutive hours at or above 80% relative humidity**, then creates a deterministic `WarehouseHumidity` issue in SCO Issue Management. If the weather service is unreachable, it replays `service/nws-hourly-archive.json`, a real archived NWS response captured for the contest snapshot. Evidence is stored in the issue payload so the UI can link operational action to provenance.
 
+### Swap Desk in Embedded Python
+
+`iris/Giftline.SwapDesk.cls` has a `Run()` class method written in Python (`[ Language = python ]`). It reads `SC_Data` straight from IRIS with `iris.sql`, runs the same planner as `service/swap_desk.py` (copied into IRIS as `giftline_swap_desk`), saves one row per recommended recipe change in `Giftline.SwapProposal` and returns the comparison as JSON. `GET /giftline/swap-desk` calls it. On the official snapshot it returns the same $90,845.07 and 8,036 units as the control tower, in about 0.3 seconds inside the SCO container.
+
+### Native SCO dashboard
+
+`iris/Giftline.Dashboard.cls` builds the "Giftline/Sam Monday Morning" dashboard in the SCO user portal from the contest cubes and Giftline's KPIs, with five widgets:
+
+- Swap Desk recipe changes (the `GiftlineSwapDesk` KPI in `iris/Giftline.SwapKPI.cls`, read from `Giftline.SwapProposal`)
+- supplier on-time %, requested vs committed (`GiftlineSupplierPerformance` cube)
+- inventory by expiration status (`ProductInventoryCube`)
+- open orders against their committed ship date (`SalesOrderCube`)
+- revenue by basket (`SalesOrderLineCube`)
+
+The installer checks that all four pivot queries run and the KPI returns rows. The dashboard was built and its queries checked on Dec 12, 2026; its layout in the browser hasn't been checked by screenshot yet.
+
+## Bonus table
+
+| Bonus | Status |
+| --- | --- |
+| Own dataset (3) | `data/basket-substitutions.csv`, loaded into `SC_Data.BOM` |
+| Embedded Python (3) | `Giftline.SwapDesk.Run()`, served at `/giftline/swap-desk` |
+| Docker (2) | `docker-compose.yml` + `install.py` |
+| IPM (2) | not yet: the SCO image has no IPM and the package hasn't been tested |
+| Online demo (2) | not yet |
+| BI: Power BI or Tableau (3) | not used |
+| Video (3) | planned, script in `docs/demo-script.md` |
+| Articles, idea, bug report, survey | not yet |
+
 ## Repository layout
 
 ```text
 fetch_dataset.py            downloads the official contest CSVs into dataset/ (not committed)
 docs/dashboard.png          captured control-tower evidence
-iris/                       ObjectScript fact, cube, REST classes, KPI definitions
+iris/                       ObjectScript fact, cube, REST, KPI and dashboard classes, plus the Embedded Python Swap Desk
+docs/demo-script.md         script for the under-5-minute demo video
 service/control_tower.py    correlation engine and small HTTP server
 service/humidity_alert.py   NWS/archive humidity detector and SCO issue writer
 service/supplier_scoring.py deterministic supplier receipt scoring

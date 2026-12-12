@@ -175,7 +175,10 @@ def verify_counts(container: str, counts: dict[str, int]) -> None:
 
 
 def compile_classes(container: str) -> None:
-    ordered = ["Giftline.SupplierFact.cls", "Giftline.SupplierCube.cls", "Giftline.REST.cls"]
+    ordered = ["Giftline.SupplierFact.cls", "Giftline.SupplierCube.cls", "Giftline.SwapProposal.cls", "Giftline.SwapDesk.cls",
+               "Giftline.SwapKPI.cls", "Giftline.Dashboard.cls", "Giftline.REST.cls"]
+    # Swap Desk's planner runs inside IRIS through Embedded Python; mgr/python is on its path.
+    run(["docker", "cp", str(ROOT / "service" / "swap_desk.py"), f"{container}:/usr/irissys/mgr/python/giftline_swap_desk.py"])
     commands = []
     for filename in ordered:
         source = ROOT / "iris" / filename
@@ -220,6 +223,22 @@ def load_supplier_facts(container: str) -> int:
         'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:cube-build",! halt',
     ], timeout=180)
     return count
+
+
+def build_swap_desk_and_dashboard(container: str) -> None:
+    iris(container, [
+        'try { set json=##class(Giftline.SwapDesk).Run("2026-12-11") } catch ex { write "GIFTLINE:ERROR:swap-desk:",ex.DisplayString(),! halt }',
+        'if $length($get(json))<100 write "GIFTLINE:ERROR:swap-desk-empty",! halt',
+        "set sc=##class(Giftline.Dashboard).Install()",
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:dashboard",! halt',
+    ], timeout=180)
+
+
+def verify_swap_desk(user: str, password: str) -> dict:
+    code, payload = http_json("http://127.0.0.1:52773/giftline/swap-desk?asOf=2026-12-11", user, password)
+    if code != 200 or not isinstance(payload, dict) or "comparison" not in payload:
+        raise RuntimeError(f"Swap Desk REST verification failed with HTTP {code}: {payload}")
+    return {"engine": payload.get("engine"), **payload["comparison"], "swapRecipes": len(payload.get("cards") or [])}
 
 
 def create_service_user(container: str, user: str, password: str) -> None:
@@ -316,12 +335,15 @@ def main() -> None:
     print("Compiling Giftline IRIS classes...")
     compile_classes("giftline-sco")
     fact_count = load_supplier_facts("giftline-sco")
+    print("Running Swap Desk inside IRIS and building the native dashboard...")
+    build_swap_desk_and_dashboard("giftline-sco")
     create_service_user("giftline-sco", user, password)
 
     print("Registering native SCO Business KPIs...")
     kpis = register_kpis(user, password)
     weather = run_humidity(user, password)
     next_lot = verify_rest(user, password)
+    swap = verify_swap_desk(user, password)
 
     print("Starting the control tower...")
     docker_compose("up", "-d", "control", timeout=120)
@@ -335,6 +357,8 @@ def main() -> None:
         "nativeBusinessKpis": kpis,
         "sampleNextLot": next_lot,
         "humidity": weather,
+        "swapDesk": swap,
+        "nativeDashboard": "http://127.0.0.1:52773/csp/sc/_DeepSee.UserPortal.DashboardViewer.zen?DASHBOARD=Giftline/Sam%20Monday%20Morning.dashboard",
     }
     (ROOT / "verification" / "install-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True))
     print(json.dumps(summary, indent=2, sort_keys=True))

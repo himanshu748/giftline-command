@@ -60,7 +60,20 @@ ClassMethod EvaluateKpi(kpiName As %String, locationId As %String, result As %Dy
     Set id=""
     &sql(SELECT TOP 1 ID INTO :id FROM SC_Data.Issue WHERE impactedObjectId = :locationId AND status = 'open' AND (triggerObjectId = :kpiName OR issueCategory = 'WarehouseHumidity') ORDER BY ID DESC)
     Set open=$select(SQLCODE=0:##class(SC.Data.Issue).%OpenId(id),1:"")
-    Set action="none"
+    Set action="none",rolled=""
+    If $isobject(open),state="warning" {
+        // A new damp spell after the one this issue describes has already passed: close the old issue, open a new one
+        Set old=$select(open.issueData'="":{}.%FromJSON(open.issueData),1:{})
+        Set oldEnd=$select($isobject(old.window):old.window.%Get(1),1:"")
+        Set newStart=result.firstDampWindow.window.%Get(0)
+        Set now=$zdatetime($ztimestamp,3,1)
+        If oldEnd'="",$translate($extract(oldEnd,1,19),"T"," ")']now,$extract(oldEnd,1,19)'=$extract(newStart,1,19),$extract(newStart,1,19)]$extract(oldEnd,1,19) {
+            Set open.status="closed",open.closeTime=now,open.resolutionType="noLongerValid"
+            Set open.resolutionNote="That damp spell has passed; a new one starts "_newStart
+            $$$ThrowOnError(open.%Save())
+            Set rolled=open.uid,open=""
+        }
+    }
     If state="warning" {
         Set window=result.firstDampWindow
         If '$isobject(open) {
@@ -90,7 +103,7 @@ ClassMethod EvaluateKpi(kpiName As %String, locationId As %String, result As %Dy
         $$$ThrowOnError(open.%Save())
         Set action="closed"
     }
-    Quit {"kpi":(kpiName),"value":(value),"watchingThreshold":(watching),"warningThreshold":(warning),"state":(state),"issue":(action),"issueUid":($select($isobject(open):open.uid,1:""))}
+    Quit {"kpi":(kpiName),"value":(value),"watchingThreshold":(watching),"warningThreshold":(warning),"state":(state),"issue":(action),"issueUid":($select($isobject(open):open.uid,1:"")),"closedPastSpell":(rolled)}
 }
 
 }

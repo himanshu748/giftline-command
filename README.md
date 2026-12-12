@@ -101,7 +101,7 @@ The installer is destructive only to the two local demo containers named `giftli
 
 Expected time is roughly 3–6 minutes, dominated by the first image pull and IRIS startup.
 
-Last verified on Dec 12, 2026 from a clean clone on Linux (Docker 29, SCO Community 2026.1-1.7.3): the installer added IPM and loaded the `giftline-command` module, the `/giftline/next-lot` checks above passed, `/giftline/swap-desk` and `/api/monday` returned the Swap Desk figures in this README straight from the SCO tables, the native dashboard was saved with its 6 widgets and the humidity feed's first poll in the SCO production opened the `WarehouseHumidity` issue from the `GiftlineDampHoursAhead` KPI. That test machine couldn't reach api.weather.gov, so the poll used the archived forecast; the live NWS fetch has not been checked yet.
+Last verified on Dec 12, 2026 from a clean clone on Linux (Docker 29, SCO Community 2026.1-1.7.3): the installer added IPM and loaded the `giftline-command` module, the `/giftline/next-lot` checks above passed, `/giftline/swap-desk` and `/api/monday` returned the Swap Desk figures in this README straight from the SCO tables, the native dashboard was saved with its 6 widgets and the humidity feed's first poll in the SCO production opened the `WarehouseHumidity` issue from the `GiftlineDampHoursAhead` KPI. The test container had no route to the internet, so that poll used the archived forecast. The live NWS code was checked separately the same day against the real api.weather.gov forecast (156 hours, 58 damp hours, peak 96%), and that forecast run through the same pipeline in IRIS closed the passed Dec 10 spell and opened a new issue for the spell starting Dec 13.
 
 Open:
 
@@ -195,7 +195,7 @@ The humidity feed runs inside SCO's own interoperability production, `SC.Core.BP
    - evaluates the `GiftlineDampHoursAhead` Business KPI from its SCO definition (cube, measure, watching threshold 1, warning threshold 2);
    - opens a `WarehouseHumidity` issue in SCO Issue Management when the KPI reaches its warning threshold, refreshes it while the damp spell lasts and closes it (`noLongerValid`) when the forecast dries out. The issue carries `triggerType` KPI, the KPI name, the first damp window, the hourly readings, the peak and the weather source.
 
-If the weather service can't be reached, the operation replays `service/nws-hourly-archive.json`, a real NWS response for the warehouse captured on Dec 9, 2026, and logs a warning in the production's event log. Every poll shows up in the production's message trace as a `Giftline.Humidity.PollRequest` and `PollResponse`. The installer waits for the first poll and puts its result in `verification/install-summary.json`.
+With live weather the issue depends on the real forecast, so a dry week opens nothing. A new damp spell after the one an open issue describes has passed closes that issue and opens a fresh one. For a repeatable demo, set `UseLiveFeed` to 0 on the **Giftline Humidity Ingest** item in the production. If the weather service can't be reached, the operation replays `service/nws-hourly-archive.json`, a real NWS response for the warehouse captured on Dec 9, 2026, and logs a warning in the production's event log. Every poll shows up in the production's message trace as a `Giftline.Humidity.PollRequest` and `PollResponse`. The installer waits for the first poll and puts its result in `verification/install-summary.json`.
 
 `service/humidity_alert.py` is the same detector as a standalone command line tool, kept for the offline tests.
 

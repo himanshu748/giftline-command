@@ -10,7 +10,12 @@
       "cube": "GiftlineSupplierPerformance",
       "kpiMeasure": "RequestedOnTimePct",
       "valueType": "raw",
-      "kpiDimensions": [{"name": "Supplier", "cubeDimension": "[Supplier].[H1].[SupplierId]"}]
+      "kpiDimensions": [
+        {
+          "name": "Supplier",
+          "cubeDimension": "[Supplier].[H1].[SupplierId]"
+        }
+      ]
     }
   },
   {
@@ -24,7 +29,12 @@
       "cube": "GiftlineSupplierPerformance",
       "kpiMeasure": "CommittedOnTimePct",
       "valueType": "raw",
-      "kpiDimensions": [{"name": "Supplier", "cubeDimension": "[Supplier].[H1].[SupplierId]"}]
+      "kpiDimensions": [
+        {
+          "name": "Supplier",
+          "cubeDimension": "[Supplier].[H1].[SupplierId]"
+        }
+      ]
     }
   },
   {
@@ -38,7 +48,35 @@
       "cube": "GiftlineSupplierPerformance",
       "kpiMeasure": "OpenRiskValue",
       "valueType": "raw",
-      "kpiDimensions": [{"name": "Supplier", "cubeDimension": "[Supplier].[H1].[SupplierId]"}]
+      "kpiDimensions": [
+        {
+          "name": "Supplier",
+          "cubeDimension": "[Supplier].[H1].[SupplierId]"
+        }
+      ]
+    }
+  },
+  {
+    "name": "GiftlineDampHoursAhead",
+    "label": "Damp hours ahead",
+    "description": "Forecast hours of outdoor humidity at or above 80% in runs of two or more hours, per warehouse, from the NWS hourly feed",
+    "type": "DeepSee",
+    "baseObject": "Location",
+    "status": "Active",
+    "watchingThreshold": 1,
+    "warningThreshold": 2,
+    "defaultIssueSeverity": 2,
+    "deepseeKpiSpec": {
+      "namespace": "SC",
+      "cube": "GiftlineWarehouseHumidity",
+      "kpiMeasure": "DampHours",
+      "valueType": "raw",
+      "kpiDimensions": [
+        {
+          "name": "Location",
+          "cubeDimension": "[Location].[H1].[LocationId]"
+        }
+      ]
     }
   }
 ]

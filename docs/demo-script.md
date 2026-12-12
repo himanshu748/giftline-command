@@ -39,7 +39,7 @@ Say: "This is the same planner running inside IRIS with Embedded Python, in abou
 
 - FEFO lot picker with PART002: show the 21-day rule, then try minDays=14.
 - Supplier performance: Golden Oven Bakery and Prairie Crunch Snacks.
-- Humidity: the WarehouseHumidity issue in Issue Management.
+- Humidity: open Interoperability > Production in the SC namespace, show Giftline Humidity Feed and its message trace, then the WarehouseHumidity issue it raised from the GiftlineDampHoursAhead KPI.
 
 ## 4:15 to 4:45 · Close
 

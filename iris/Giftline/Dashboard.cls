@@ -1,5 +1,5 @@
 /// Builds Sam's native IRIS BI dashboard ("Giftline/Sam Monday Morning") on the SCO cubes,
-/// the Giftline supplier cube and the Swap Desk KPI. Safe to run again: it replaces its own items.
+/// the Giftline supplier and humidity cubes and the Swap Desk KPI. Safe to run again: it replaces its own items.
 Class Giftline.Dashboard Extends %RegisteredObject
 {
 
@@ -15,7 +15,8 @@ ClassMethod Install() As %Status
             $ListBuild("Supplier on-time","GiftlineSupplierPerformance","SELECT {[Measures].[RequestedOnTimePct],[Measures].[CommittedOnTimePct],[Measures].[OpenRiskValue]} ON 0, ORDER([Supplier].[H1].[SupplierId].Members,[Measures].[RequestedOnTimePct],BASC) ON 1 FROM [GiftlineSupplierPerformance]"),
             $ListBuild("Inventory by expiration status","ProductInventoryCube","SELECT [Measures].[totalQuantity] ON 0, [expirationStatus].Members ON 1 FROM [ProductInventoryCube]"),
             $ListBuild("Open orders vs committed ship date","SalesOrderCube","SELECT {[Measures].[%COUNT],[Measures].[totalOrderValue]} ON 0, [latestShipVsCommitted].Members ON 1 FROM [SalesOrderCube] %FILTER [orderStatus].&[Open]"),
-            $ListBuild("Revenue by basket","SalesOrderLineCube","SELECT {[Measures].[lineValue],[Measures].[quantity]} ON 0, NON EMPTY ORDER([productCategory].[H1].[productName].Members,[Measures].[lineValue],BDESC) ON 1 FROM [SalesOrderLineCube]")
+            $ListBuild("Revenue by basket","SalesOrderLineCube","SELECT {[Measures].[lineValue],[Measures].[quantity]} ON 0, NON EMPTY ORDER([productCategory].[H1].[productName].Members,[Measures].[lineValue],BDESC) ON 1 FROM [SalesOrderLineCube]"),
+            $ListBuild("Warehouse humidity ahead","GiftlineWarehouseHumidity","SELECT {[Measures].[DampHours],[Measures].[PeakHumidity],[Measures].[AverageHumidity]} ON 0, [Location].[H1].[LocationId].Members ON 1 FROM [GiftlineWarehouseHumidity]")
         )
         For i=1:1:$ListLength(pivots) {
             Set spec=$List(pivots,i)
@@ -36,7 +37,7 @@ ClassMethod Install() As %Status
         Set dash=##class(%DeepSee.Dashboard.Definition).%New()
         Set dash.folderName=..#FOLDER, dash.name=..#DASHBOARD, dash.public=1
         Set dash.title="CrunchCo: Sam's Monday morning (snapshot 11 Dec 2026)"
-        Set dash.snapTo=1, dash.snapGrid=1, dash.gridCols=12, dash.gridRows=12
+        Set dash.snapTo=1, dash.snapGrid=1, dash.gridCols=12, dash.gridRows=16
 
         // name, title, data source, subtype, row, col, rowSpan, colSpan
         Set widgets=$ListBuild(
@@ -44,7 +45,8 @@ ClassMethod Install() As %Status
             $ListBuild("supplier","Supplier on-time % (requested and committed dates)",..#FOLDER_"/Supplier on-time.pivot","barChart",4,0,4,6),
             $ListBuild("expiry","Inventory units by expiration status",..#FOLDER_"/Inventory by expiration status.pivot","pieChart",4,6,4,6),
             $ListBuild("late","Open store orders vs committed ship date",..#FOLDER_"/Open orders vs committed ship date.pivot","pivot",8,0,4,5),
-            $ListBuild("revenue","Revenue by gift basket",..#FOLDER_"/Revenue by basket.pivot","barChart",8,5,4,7)
+            $ListBuild("revenue","Revenue by gift basket",..#FOLDER_"/Revenue by basket.pivot","barChart",8,5,4,7),
+            $ListBuild("humidity","Outdoor humidity ahead (NWS feed, GiftlineDampHoursAhead KPI)",..#FOLDER_"/Warehouse humidity ahead.pivot","pivot",12,0,4,12)
         )
         For i=1:1:$ListLength(widgets) {
             Set spec=$List(widgets,i)

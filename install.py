@@ -208,31 +208,30 @@ def ensure_ipm(container: str) -> bool:
 
 def compile_classes(container: str) -> str:
     """Install Giftline's IRIS code as an IPM module (module.xml); fall back to a direct compile without IPM."""
+    run(["docker", "exec", "-u", "root", container, "rm", "-rf", "/tmp/giftline-module"])
+    run(["docker", "exec", container, "mkdir", "-p", "/tmp/giftline-module/service"])
+    run(["docker", "cp", str(ROOT / "module.xml"), f"{container}:/tmp/giftline-module/module.xml"])
+    run(["docker", "cp", str(ROOT / "iris"), f"{container}:/tmp/giftline-module/iris"])
+    for name in ("swap_desk.py", "nws-hourly-archive.json"):
+        run(["docker", "cp", str(ROOT / "service" / name), f"{container}:/tmp/giftline-module/service/{name}"])
     if ensure_ipm(container):
-        run(["docker", "exec", "-u", "root", container, "rm", "-rf", "/tmp/giftline-module"])
-        run(["docker", "exec", container, "mkdir", "-p", "/tmp/giftline-module/service"])
-        run(["docker", "cp", str(ROOT / "module.xml"), f"{container}:/tmp/giftline-module/module.xml"])
-        run(["docker", "cp", str(ROOT / "iris"), f"{container}:/tmp/giftline-module/iris"])
-        run(["docker", "cp", str(ROOT / "service" / "swap_desk.py"), f"{container}:/tmp/giftline-module/service/swap_desk.py"])
         result = run(["docker", "exec", "-i", container, "iris", "session", "IRIS", "-U", "SC"],
                      input_text='zpm "load /tmp/giftline-module"\nhalt\n', timeout=300)
         if "giftline-command]\tActivate SUCCESS" not in result.stdout or "ERROR" in result.stdout:
             tail = "\n".join(result.stdout.splitlines()[-12:])
             raise RuntimeError("IPM module install failed\n" + tail)
         return f"IPM {IPM_VERSION} (zpm load of module.xml)"
-    ordered = ["SupplierFact.cls", "SupplierCube.cls", "SwapProposal.cls", "SwapDesk.cls", "SwapKPI.cls", "Dashboard.cls", "REST.cls"]
-    # Swap Desk's planner runs inside IRIS through Embedded Python; mgr/python is on its path.
-    run(["docker", "cp", str(ROOT / "service" / "swap_desk.py"), f"{container}:/usr/irissys/mgr/python/giftline_swap_desk.py"])
-    commands = []
-    for filename in ordered:
-        source = ROOT / "iris" / "Giftline" / filename
-        target = f"/tmp/Giftline.{filename}"
-        run(["docker", "cp", str(source), f"{container}:{target}"])
-        commands.extend([
-            f"set sc=$SYSTEM.OBJ.Load({os_quote(target)},\"ck\")",
-            'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:compile:' + filename + '",! halt',
-        ])
-    iris(container, commands, timeout=120)
+    # Same files the module's FileCopy steps place, then every class under iris/Giftline.
+    run(["docker", "exec", "-u", "root", container, "sh", "-c",
+         "cp /tmp/giftline-module/service/swap_desk.py /usr/irissys/mgr/python/giftline_swap_desk.py && "
+         "cp /tmp/giftline-module/service/nws-hourly-archive.json /usr/irissys/mgr/python/giftline_nws_archive.json && "
+         "chown irisowner /usr/irissys/mgr/python/giftline_*"])
+    iris(container, [
+        'set sc=$SYSTEM.OBJ.LoadDir("/tmp/giftline-module/iris/Giftline","ck",,1)',
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:compile",! halt',
+        'set sc=##class(Giftline.REST).Install()',
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:webapp",! halt',
+    ], timeout=180)
     return "direct compile (IPM unavailable)"
 
 
@@ -274,6 +273,8 @@ def build_swap_desk_and_dashboard(container: str) -> None:
     iris(container, [
         'try { set json=##class(Giftline.SwapDesk).Run("2026-12-11") } catch ex { write "GIFTLINE:ERROR:swap-desk:",ex.DisplayString(),! halt }',
         'if $length($get(json))<100 write "GIFTLINE:ERROR:swap-desk-empty",! halt',
+        "set sc=##class(Giftline.Humidity.Setup).PrepareCube()",
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:humidity-cube",! halt',
         "set sc=##class(Giftline.Dashboard).Install()",
         'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:dashboard",! halt',
     ], timeout=180)
@@ -330,13 +331,24 @@ def register_kpis(user: str, password: str) -> list[str]:
     return names
 
 
-def run_humidity(user: str, password: str) -> dict:
-    env = {**os.environ, "GIFTLINE_IRIS_USER": user, "GIFTLINE_IRIS_PASSWORD": password}
-    command = [sys.executable, "-B", str(ROOT / "service" / "humidity_alert.py"), "--archive", str(ROOT / "service" / "nws-hourly-archive.json"), "--apply", "--iris-url", "http://127.0.0.1:52773"]
-    result = subprocess.run(command, text=True, capture_output=True, timeout=30, env=env)
-    if result.returncode:
-        raise RuntimeError("Humidity alert verification failed: " + (result.stderr or result.stdout))
-    return json.loads(result.stdout)
+def run_humidity_feed(container: str) -> dict:
+    """Add the humidity feed to SCO's interoperability production and wait for its first poll."""
+    iris(container, [
+        "set sc=##class(Giftline.Humidity.Setup).Install()",
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:humidity-production:",$SYSTEM.Status.GetErrorText(sc),! halt',
+    ], timeout=180)
+    deadline = time.monotonic() + 120
+    while time.monotonic() < deadline:
+        out = run(["docker", "exec", "-i", container, "iris", "session", "IRIS", "-U", "SC"],
+                  input_text='write "POLL:",##class(Giftline.Humidity.Setup).LastPoll(),!\nhalt\n', timeout=60).stdout
+        line = next((row for row in out.splitlines() if row.startswith("POLL:")), "POLL:")
+        if line[5:].strip():
+            poll = json.loads(line[5:])
+            if poll.get("issue") in ("opened", "refreshed", "reopened", "closed", "none"):
+                return {"production": "SC.Core.BP.SCDefaultProduction", "service": "Giftline Humidity Feed",
+                        "operation": "Giftline Humidity Ingest", "kpi": "GiftlineDampHoursAhead", **poll}
+        time.sleep(3)
+    raise RuntimeError("The humidity feed did not report a poll within 2 minutes")
 
 
 def verify_rest(user: str, password: str) -> dict:
@@ -386,7 +398,7 @@ def main() -> None:
 
     print("Registering native SCO Business KPIs...")
     kpis = register_kpis(user, password)
-    weather = run_humidity(user, password)
+    weather = run_humidity_feed("giftline-sco")
     next_lot = verify_rest(user, password)
     swap = verify_swap_desk(user, password)
 

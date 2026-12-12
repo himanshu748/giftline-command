@@ -56,8 +56,9 @@ install.py ──► SC_Data tables in SCO/IRIS
         ├──► Giftline.REST /giftline/next-lot
         │         └──► FEFO API: skips expired and ≤21-day lots
         │
-        ├──► humidity_alert.py
-        │         └──► WarehouseHumidity issue in SCO Issue Management
+        ├──► SCO production: Giftline Humidity Feed ──► Giftline Humidity Ingest
+        │         └──► GiftlineWarehouseHumidity cube ──► GiftlineDampHoursAhead KPI
+        │                    └──► WarehouseHumidity issue in SCO Issue Management
         │
         └──► control_tower.py + static UI
                   └──► Monday action queue at http://127.0.0.1:8080
@@ -94,13 +95,13 @@ The installer is destructive only to the two local demo containers named `giftli
 7. runs Swap Desk inside IRIS with Embedded Python and builds the native SCO dashboard;
 8. creates a dedicated local demo service user;
 9. registers the Business KPIs;
-10. creates or verifies the humidity issue;
+10. adds the humidity feed to SCO's interoperability production and waits for its first poll to open the humidity issue;
 11. verifies the FEFO and Swap Desk REST APIs; and
 12. starts the control tower.
 
 Expected time is roughly 3–6 minutes, dominated by the first image pull and IRIS startup.
 
-Last verified on Dec 12, 2026 from a clean clone on Linux (Docker 29, SCO Community 2026.1-1.7.3): the installer added IPM and loaded the `giftline-command` module, the `/giftline/next-lot` checks above passed, `/giftline/swap-desk` and `/api/monday` returned the Swap Desk figures in this README straight from the SCO tables, and the native dashboard was saved with its 5 widgets.
+Last verified on Dec 12, 2026 from a clean clone on Linux (Docker 29, SCO Community 2026.1-1.7.3): the installer added IPM and loaded the `giftline-command` module, the `/giftline/next-lot` checks above passed, `/giftline/swap-desk` and `/api/monday` returned the Swap Desk figures in this README straight from the SCO tables, the native dashboard was saved with its 6 widgets and the humidity feed's first poll in the SCO production opened the `WarehouseHumidity` issue from the `GiftlineDampHoursAhead` KPI. That test machine couldn't reach api.weather.gov, so the poll used the archived forecast; the live NWS fetch has not been checked yet.
 
 Open:
 
@@ -183,9 +184,20 @@ GET /giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11
 
 It validates inputs, queries positive inventory by expiration date, skips expired lots, and skips anything expiring within the next 21 days. A lot that expires exactly on day 21 counts as too soon. The window is a parameter: add `minDays=14` (0 to 365) to try a different shipping horizon. This makes the warehouse rule executable instead of merely descriptive.
 
-### Humidity ingestion and issue creation
+### Humidity alerts: Data Integration, Business KPI and Issue Management
 
-`service/humidity_alert.py` fetches the National Weather Service point/hourly forecast for the warehouse coordinates. It looks for **two consecutive hours at or above 80% relative humidity**, then creates a deterministic `WarehouseHumidity` issue in SCO Issue Management. If the weather service is unreachable, it replays `service/nws-hourly-archive.json`, a real archived NWS response captured for the contest snapshot. Evidence is stored in the issue payload so the UI can link operational action to provenance.
+The humidity feed runs inside SCO's own interoperability production, `SC.Core.BP.SCDefaultProduction`, which the installer extends with two items:
+
+1. **Giftline Humidity Feed** (`iris/Giftline/Humidity/Service.cls`), a business service that polls every hour (`CallInterval`, 3600 seconds) for warehouse `LOC-WARE-001` at 40.2641, -76.7954.
+2. **Giftline Humidity Ingest** (`iris/Giftline/Humidity/Operation.cls`), a business operation that:
+   - fetches the National Weather Service hourly forecast with Embedded Python (`Feed.cls`) and stores every hour in `Giftline.Humidity.Reading`, flagging hours that sit in a run of **two or more consecutive hours at or above 80% relative humidity**;
+   - rebuilds the `GiftlineWarehouseHumidity` cube (damp hours, peak and average humidity by location);
+   - evaluates the `GiftlineDampHoursAhead` Business KPI from its SCO definition (cube, measure, watching threshold 1, warning threshold 2);
+   - opens a `WarehouseHumidity` issue in SCO Issue Management when the KPI reaches its warning threshold, refreshes it while the damp spell lasts and closes it (`noLongerValid`) when the forecast dries out. The issue carries `triggerType` KPI, the KPI name, the first damp window, the hourly readings, the peak and the weather source.
+
+If the weather service can't be reached, the operation replays `service/nws-hourly-archive.json`, a real NWS response for the warehouse captured on Dec 9, 2026, and logs a warning in the production's event log. Every poll shows up in the production's message trace as a `Giftline.Humidity.PollRequest` and `PollResponse`. The installer waits for the first poll and puts its result in `verification/install-summary.json`.
+
+`service/humidity_alert.py` is the same detector as a standalone command line tool, kept for the offline tests.
 
 ### IPM package
 
@@ -203,13 +215,14 @@ The module holds the code. The CrunchCo data, cube build, Swap Desk run and dash
 
 ### Native SCO dashboard
 
-`iris/Giftline/Dashboard.cls` builds the "Giftline/Sam Monday Morning" dashboard in the SCO user portal from the contest cubes and Giftline's KPIs, with five widgets:
+`iris/Giftline/Dashboard.cls` builds the "Giftline/Sam Monday Morning" dashboard in the SCO user portal from the contest cubes and Giftline's KPIs, with six widgets:
 
 - Swap Desk recipe changes (the `GiftlineSwapDesk` KPI in `iris/Giftline/SwapKPI.cls`, read from `Giftline.SwapProposal`)
 - supplier on-time %, requested vs committed (`GiftlineSupplierPerformance` cube)
 - inventory by expiration status (`ProductInventoryCube`)
 - open orders against their committed ship date (`SalesOrderCube`)
 - revenue by basket (`SalesOrderLineCube`)
+- outdoor humidity ahead: damp hours, peak and average humidity (`GiftlineWarehouseHumidity`)
 
 The installer checks that all four pivot queries run and the KPI returns rows. The dashboard was built and its queries checked on Dec 12, 2026; its layout in the browser hasn't been checked by screenshot yet.
 
@@ -236,7 +249,7 @@ iris/Giftline/              ObjectScript fact, cube, REST, KPI and dashboard cla
 iris/kpi-definitions.json   SCO Business KPI definitions
 docs/demo-script.md         script for the under-5-minute demo video
 service/control_tower.py    correlation engine and small HTTP server
-service/humidity_alert.py   NWS/archive humidity detector and SCO issue writer
+service/humidity_alert.py   standalone humidity detector (offline tests); the live feed is iris/Giftline/Humidity
 service/supplier_scoring.py deterministic supplier receipt scoring
 service/swap_desk.py        FEFO lot planner, alternate-recipe swaps and Monte Carlo promise confidence
 data/                       Giftline's own dataset: basket substitution rules in BOM layout

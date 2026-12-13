@@ -1,0 +1,99 @@
+table SwapProposals
+	lineageTag: 30000003-0000-4000-8000-000000000001
+
+	measure 'Swap Proposal Revenue' = SUM(SwapProposals[revenue])
+		formatString: \$#,0.00
+		lineageTag: 30000003-0000-4000-8000-000000000101
+
+	measure 'Swapped Baskets' = SUM(SwapProposals[baskets])
+		formatString: #,0
+		lineageTag: 30000003-0000-4000-8000-000000000102
+
+	measure 'Cliff Units Rescued' = SUM(SwapProposals[cliffUnitsUsed])
+		formatString: #,0
+		lineageTag: 30000003-0000-4000-8000-000000000103
+
+	column snapshotDate
+		dataType: string
+		lineageTag: 30000003-0000-4000-8000-000000000201
+		summarizeBy: none
+		sourceColumn: snapshotDate
+
+	column product
+		dataType: string
+		lineageTag: 30000003-0000-4000-8000-000000000202
+		summarizeBy: none
+		sourceColumn: product
+
+	column productName
+		dataType: string
+		lineageTag: 30000003-0000-4000-8000-000000000203
+		summarizeBy: none
+		sourceColumn: productName
+
+	column swapText
+		dataType: string
+		lineageTag: 30000003-0000-4000-8000-000000000204
+		summarizeBy: none
+		sourceColumn: swapText
+
+	column lines
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000003-0000-4000-8000-000000000205
+		summarizeBy: sum
+		sourceColumn: lines
+
+	column baskets
+		dataType: double
+		formatString: #,0
+		lineageTag: 30000003-0000-4000-8000-000000000206
+		summarizeBy: sum
+		sourceColumn: baskets
+
+	column revenue
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 30000003-0000-4000-8000-000000000207
+		summarizeBy: sum
+		sourceColumn: revenue
+
+	column cliffUnitsUsed
+		dataType: double
+		formatString: #,0
+		lineageTag: 30000003-0000-4000-8000-000000000208
+		summarizeBy: sum
+		sourceColumn: cliffUnitsUsed
+
+	column firstShip
+		dataType: string
+		lineageTag: 30000003-0000-4000-8000-000000000209
+		summarizeBy: none
+		sourceColumn: firstShip
+
+	column lots
+		dataType: string
+		lineageTag: 30000003-0000-4000-8000-000000000210
+		summarizeBy: none
+		sourceColumn: lots
+
+	partition SwapProposals = m
+		mode: import
+		source =
+			let
+				Source = Json.Document(Web.Contents(ApiBaseUrl, [RelativePath = "/swap-desk"])),
+				#"Converted to Table" = Table.FromRecords(Source, {"snapshotDate", "product", "productName", "swapText", "lines", "baskets", "revenue", "cliffUnitsUsed", "firstShip", "lots"}, MissingField.UseNull),
+				#"Changed Type" = Table.TransformColumnTypes(#"Converted to Table", {
+					{"snapshotDate", type text},
+					{"product", type text},
+					{"productName", type text},
+					{"swapText", type text},
+					{"lines", Int64.Type},
+					{"baskets", type number},
+					{"revenue", type number},
+					{"cliffUnitsUsed", type number},
+					{"firstShip", type text},
+					{"lots", type text}
+				})
+			in
+				#"Changed Type"

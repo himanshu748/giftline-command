@@ -1,0 +1,126 @@
+table PurchaseOrders
+	lineageTag: 30000002-0000-4000-8000-000000000001
+
+	measure 'PO Count' = COUNTROWS(PurchaseOrders)
+		formatString: #,0
+		lineageTag: 30000002-0000-4000-8000-000000000101
+
+	measure 'PO Open Risk' = SUM(PurchaseOrders[openRiskValue])
+		formatString: \$#,0.00
+		lineageTag: 30000002-0000-4000-8000-000000000102
+
+	measure 'Average Days Late' = AVERAGEX(FILTER(PurchaseOrders, PurchaseOrders[daysLate] > 0), PurchaseOrders[daysLate])
+		formatString: 0.0
+		lineageTag: 30000002-0000-4000-8000-000000000103
+
+	column purchaseOrderId
+		dataType: string
+		lineageTag: 30000002-0000-4000-8000-000000000201
+		summarizeBy: none
+		sourceColumn: purchaseOrderId
+
+	column supplierId
+		dataType: string
+		lineageTag: 30000002-0000-4000-8000-000000000202
+		summarizeBy: none
+		sourceColumn: supplierId
+
+	column supplierName
+		dataType: string
+		lineageTag: 30000002-0000-4000-8000-000000000203
+		summarizeBy: none
+		sourceColumn: supplierName
+
+	column snapshotDate
+		dataType: string
+		lineageTag: 30000002-0000-4000-8000-000000000204
+		summarizeBy: none
+		sourceColumn: snapshotDate
+
+	column requestedDue
+		dataType: int64
+		lineageTag: 30000002-0000-4000-8000-000000000205
+		summarizeBy: sum
+		sourceColumn: requestedDue
+
+	column requestedOnTime
+		dataType: int64
+		lineageTag: 30000002-0000-4000-8000-000000000206
+		summarizeBy: sum
+		sourceColumn: requestedOnTime
+
+	column committedDue
+		dataType: int64
+		lineageTag: 30000002-0000-4000-8000-000000000207
+		summarizeBy: sum
+		sourceColumn: committedDue
+
+	column committedOnTime
+		dataType: int64
+		lineageTag: 30000002-0000-4000-8000-000000000208
+		summarizeBy: sum
+		sourceColumn: committedOnTime
+
+	column requestedBucket
+		dataType: string
+		lineageTag: 30000002-0000-4000-8000-000000000209
+		summarizeBy: none
+		sourceColumn: requestedBucket
+
+	column committedBucket
+		dataType: string
+		lineageTag: 30000002-0000-4000-8000-000000000210
+		summarizeBy: none
+		sourceColumn: committedBucket
+
+	column orderValue
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 30000002-0000-4000-8000-000000000211
+		summarizeBy: sum
+		sourceColumn: orderValue
+
+	column openRiskValue
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 30000002-0000-4000-8000-000000000212
+		summarizeBy: sum
+		sourceColumn: openRiskValue
+
+	column daysLate
+		dataType: double
+		formatString: 0.0
+		lineageTag: 30000002-0000-4000-8000-000000000213
+		summarizeBy: average
+		sourceColumn: daysLate
+
+	column completedDate
+		dataType: string
+		lineageTag: 30000002-0000-4000-8000-000000000214
+		summarizeBy: none
+		sourceColumn: completedDate
+
+	partition PurchaseOrders = m
+		mode: import
+		source =
+			let
+				Source = Json.Document(Web.Contents(ApiBaseUrl, [RelativePath = "/purchase-orders"])),
+				#"Converted to Table" = Table.FromRecords(Source),
+				#"Changed Type" = Table.TransformColumnTypes(#"Converted to Table", {
+					{"purchaseOrderId", type text},
+					{"supplierId", type text},
+					{"supplierName", type text},
+					{"snapshotDate", type text},
+					{"requestedDue", Int64.Type},
+					{"requestedOnTime", Int64.Type},
+					{"committedDue", Int64.Type},
+					{"committedOnTime", Int64.Type},
+					{"requestedBucket", type text},
+					{"committedBucket", type text},
+					{"orderValue", type number},
+					{"openRiskValue", type number},
+					{"daysLate", type number},
+					{"completedDate", type text}
+				})
+			in
+				#"Changed Type"

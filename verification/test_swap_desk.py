@@ -76,6 +76,15 @@ class ReportTest(unittest.TestCase):
             control_tower.fetch_data = original
         self.assertIn("swapDesk", report)
         self.assertEqual(report["actions"][0]["type"], "SWAP")
+        desk = report["swapDesk"]
+        scenarios = desk["approvalScenarios"]
+        self.assertEqual(len(scenarios), 10)
+        self.assertEqual(scenarios[0]["id"], "SWAP-006")
+        self.assertEqual(scenarios[0]["forecastShort"], 3902)
+        self.assertEqual(scenarios[0]["storeLinesReady"], 812)
+        self.assertAlmostEqual(scenarios[0]["unpackedValue"] - desk["summary"]["stillBlockedRevenue"], 56136.05)
+        # Withholding a rule can also free scarce stock for more valuable orders.
+        self.assertLess(scenarios[-1]["unpackedValue"], desk["summary"]["stillBlockedRevenue"])
 
 
 if __name__ == "__main__":

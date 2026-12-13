@@ -4,11 +4,13 @@
 
 ![Giftline Command dashboard](docs/dashboard.png)
 
-**Demo video (3:41, captions):** [docs/giftline-demo.mp4](docs/giftline-demo.mp4)
+[Try the Monday snapshot](https://himanshu748.github.io/giftline-command/) · Compare ten recipe approvals and pick a lot from the exported SCO inventory. The local installation runs the planner against IRIS and polls live weather.
+
+[Watch the captioned Monday demo](https://himanshu748.github.io/giftline-command/giftline-demo.mp4) (3 min 41 sec, 1080p)
 
 ## Why this entry is different
 
-Most supply-chain dashboards stop at red/amber/green status. Giftline Command links five separate signals into one prioritized action queue:
+Giftline Command brings six warehouse decisions into one prioritized action queue.
 
 1. **Supplier reliability:** requested-date and committed-date on-time performance, late/incomplete orders, and open purchase value at risk.
 2. **Inventory expiry:** FEFO pressure split into expired, inside the 21-day no-ship window, 22–45 days, and healthy stock.
@@ -103,18 +105,24 @@ The installer is destructive only to the two local demo containers named `giftli
 
 Expected time is roughly 3–6 minutes, dominated by the first image pull and IRIS startup.
 
-Last verified on Dec 12, 2026 from a clean clone on Linux (Docker 29, SCO Community 2026.1-1.7.3): the installer added IPM and loaded the `giftline-command` module, the `/giftline/next-lot` checks above passed, `/giftline/swap-desk` and `/api/monday` returned the Swap Desk figures in this README straight from the SCO tables, the native dashboard was saved with its 6 widgets and the humidity feed's first poll in the SCO production opened the `WarehouseHumidity` issue from the `GiftlineDampHoursAhead` KPI. The test container had no route to the internet, so that poll used the archived forecast. The live NWS code was checked separately the same day against the real api.weather.gov forecast (156 hours, 58 damp hours, peak 96%), and that forecast run through the same pipeline in IRIS closed the passed Dec 10 spell and opened a new issue for the spell starting Dec 13.
+Last verified on Dec 13, 2026 from a clean clone on Linux (Docker 29, SCO Community `2026.1-1.7.3`) with `dataset/` deleted beforehand: `fetch_dataset.py` downloaded and SHA-256-verified all 17 official CSVs from `isc-chlangle/sc-developer-contest-setup@0d839e1`, `install.py` installed IPM `0.10.11` and loaded `giftline-command` via `zpm "load"`, all 4 native Business KPIs registered and returned values, `/giftline/next-lot` and `/giftline/swap-desk` returned the exact figures above (`$90,845.07` protected, `8,036` fewer aged-out units), `/giftline/openapi.json` (OpenAPI 3.0.3, 11 routes) and `/giftline/docs` passed (`DPI-I-767`), all 5 `/giftline/bi/*` Power BI feeds matched their TMDL schemas, the native SCO dashboard built with its 6 widgets, and the SCO interoperability humidity feed polled live `api.weather.gov` (156 hours, 58 damp hours, peak 96%) and opened `WarehouseHumidity` issue `GL-HUM-LOC-WARE-001-20261213T1100Z`.
 
 Open:
 
 - **Control tower:** <http://127.0.0.1:8080>
+- **Interactive API docs (DPI-I-767):** <http://127.0.0.1:52773/giftline/docs> (OpenAPI 3.0.3 JSON at `/giftline/openapi.json` and `/api/openapi.json`)
 - **IRIS REST root:** <http://127.0.0.1:52773/giftline>
 - **Native SCO dashboard:** <http://127.0.0.1:52773/csp/sc/_DeepSee.UserPortal.DashboardViewer.zen?DASHBOARD=Giftline/Sam%20Monday%20Morning.dashboard>
 - **Management portal:** <http://127.0.0.1:52773/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC>
+- **Power BI Desktop project:** [`bi/powerbi/GiftlineCommand.pbip`](bi/powerbi/GiftlineCommand.pbip) (instructions in [`bi/README.md`](bi/README.md))
 
 The services bind to loopback (`127.0.0.1`) only.
 
 ## Demo flow for judges
+
+In **What if a recipe change is declined?**, select SWAP-006. Without the truffle substitution, another 895 forecast baskets stay unpacked and packable value falls by $56,136.05. Now select SWAP-002. Withholding that shortbread substitution leaves three more forecast baskets short but increases packable value by $3,690.03. All 812 store lines still fit in both scenarios.
+
+The control tower reruns the same Python planner once per alternate BOM row, removing only that permission. Each result compares with the full plan. The other panels keep the full plan so Sam can compare against it. Results can overlap because recipes share stock. The public replay stores all ten outcomes from SCO.
 
 1. Start at the control tower.
 2. Read the top answer: the first thing Sam should do.
@@ -209,7 +217,9 @@ With live weather the issue depends on the real forecast, so a dry week opens no
 SC> zpm "load /path/to/giftline-command"
 ```
 
-The module holds the code. The CrunchCo data, cube build, Swap Desk run and dashboard come from `install.py`, since they need the contest dataset loaded first.
+For a standalone install, download [Giftline Command 1.0.0](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz) and verify its [SHA-256](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz.sha256). Copy the archive into `/tmp` on a fresh SCO CE instance with IPM enabled. In the SC terminal run `zpm "load /tmp/giftline-command-1.0.0.tgz"` followed by `zpm "list"`. Expect `Activate SUCCESS` and `giftline-command 1.0.0`. This installs the IRIS classes, REST application, Python planner and weather archive.
+
+The CrunchCo data, cube build, Swap Desk run and dashboard come from `install.py`, since they need the contest dataset loaded first.
 
 ### Swap Desk in Embedded Python
 
@@ -230,22 +240,45 @@ SCO ships the `/csp/sc` web app with Analytics switched off, so the installer sw
 
 ![Native SCO dashboard](docs/sco-dashboard.png)
 
-## Bonus table
+### Automatic interactive API documentation (Community Opportunity DPI-I-767)
 
-| Bonus | Status |
-| --- | --- |
-| Own dataset (3) | `data/basket-substitutions.csv`, loaded into `SC_Data.BOM` |
-| Embedded Python (3) | `Giftline.SwapDesk.Run()`, served at `/giftline/swap-desk` |
-| Docker (2) | `docker-compose.yml` + `install.py` |
-| IPM (2) | `module.xml`, the `giftline-command` module, installed with `zpm "load"` by `install.py` |
-| Online demo (2) | not yet |
-| BI: Power BI or Tableau (3) | not used |
-| Video (3) | `docs/giftline-demo.mp4` is ready, made with HyperFrames from real screens (source in `video/`); not yet on YouTube |
-| Articles, idea, bug report, survey | not yet |
+Giftline implements InterSystems Community Opportunity [DPI-I-767 — Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767) in `iris/Giftline/AutoDocs.cls`:
+
+- `GET /giftline/openapi.json` (and `?class=<AnyRestClass>`) introspects any compiled `%CSP.REST` subclass's `UrlMap` XData and method doc comments (`%Dictionary.CompiledXData` + `%Dictionary.CompiledMethod`) in real time to emit a valid **OpenAPI 3.0.3** specification (11 routes for `Giftline.REST`).
+- `GET /giftline/docs` serves a self-contained, zero-CDN FastAPI-style interactive API explorer so Sam's warehouse IT team, ERP integrators, and contest judges can test `/giftline/next-lot`, `/giftline/swap-desk`, and `/giftline/bi/*` live in the browser without hand-writing a Swagger file.
+
+### Power BI Desktop project (Business Intelligence Visualization)
+
+`bi/powerbi/GiftlineCommand.pbip` is a Power BI Desktop Project (`.pbip` + TMDL semantic model + 3-page interactive report in `report.json`) sourcing live SCO data via Power Query M (`Json.Document(Web.Contents(ApiBaseUrl, ...))`) from five tabular endpoints in `iris/Giftline/BI.cls` (`/giftline/bi/*`, also proxied anonymously at `http://127.0.0.1:8080/api/bi/*`):
+
+- **Supplier Call List:** supplier slicer, requested vs. committed OTIF %, total open risk value, and late/incomplete PO drill-down so Sam can pick a supplier and decide whom to call.
+- **Swap Desk & Expiry Cliff:** Swap Desk recipe proposals alongside FEFO inventory expiry buckets (`expired`, `within21Days`, `days22To45`, `healthy`).
+- **Warehouse Humidity Watch:** consecutive damp hours (`>= 80% RH`) and hourly forecast curve from `Giftline.Humidity.Reading`.
+
+See [`bi/README.md`](bi/README.md) for Power BI Desktop refresh steps. All five live SCO JSON feeds, PBIP/TMDL files, and `report.json` visual bindings are verified by `verification/test_bi_contract.py` and `install.py`; interactive Power BI Desktop GUI rendering requires Windows and was not executed on Linux.
+
+## Bonus Table
+
+| Bonus Title | Proof | Added |
+| --- | --- | --- |
+| Build Your Own Dataset | [`data/basket-substitutions.csv`](data/basket-substitutions.csv) (10 alternate basket recipes in official `BOM.csv` layout loaded into `SC_Data.BOM` by `install.py`; verified 49 BOM rows in SCO) | + |
+| Business Intelligence Visualization | Power BI Desktop `.pbip` project [`bi/powerbi/GiftlineCommand.pbip`](bi/powerbi/GiftlineCommand.pbip) + [`bi/README.md`](bi/README.md) connected to live SCO `/api/bi/*` & `/giftline/bi/*` (`iris/Giftline/BI.cls`); schemas & visual bindings verified by `verification/test_bi_contract.py` (Power BI Desktop GUI render unverified on Linux) | + |
+| Embedded Python | `iris/Giftline/SwapDesk.cls` (`Giftline.SwapDesk.Run()`, `[ Language = python ]`, `/giftline/swap-desk`), `iris/Giftline/BI.cls`, `iris/Giftline/AutoDocs.cls`, and `iris/Giftline/Humidity/Feed.cls` | + |
+| Docker Container Usage | [`docker-compose.yml`](docker-compose.yml) + one-command [`install.py`](install.py) launching `intersystems/supplychainorchestrator-community:2026.1-1.7.3` + control tower | + |
+| IPM Package Deployment | [Download Giftline Command 1.0.0](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz) · [Install and verify in SC](#ipm-package). Archive tested on fresh SCO CE. Public registry publication requires a separate Open Exchange submission. | + |
+| Online Demo | <https://himanshu748.github.io/giftline-command/> (ten recipe scenarios and an interactive FEFO lot picker on a read-only SCO snapshot, no login required) | + |
+| Implement an InterSystems Community Idea | [DPI-I-767 — Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767) implemented in `iris/Giftline/AutoDocs.cls` and exposed at `/giftline/docs` + `/giftline/openapi.json` | + |
+| Find a Bug in Supply Chain Orchestrator | | |
+| Complete the Survey | | |
+| First Article on Developer Community | | |
+| Second Article on Developer Community | | |
+| Video | [Sam's Monday morning](https://himanshu748.github.io/giftline-command/giftline-demo.mp4) (3 min 41 sec, 1080p, captioned walkthrough using screens from a working installation). [Video source](video/) | + |
 
 ## Repository layout
 
 ```text
+bi/powerbi/                 Power BI Desktop project (GiftlineCommand.pbip, TMDL model, 3-page report)
+bi/README.md                Power BI Desktop setup and refresh instructions
 fetch_dataset.py            downloads the official contest CSVs into dataset/ (not committed)
 docs/dashboard.png          control tower screenshot (Dec 13, 2026)
 docs/sco-dashboard.png      native SCO dashboard screenshot (Dec 13, 2026)

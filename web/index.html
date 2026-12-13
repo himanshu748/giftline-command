@@ -9,7 +9,7 @@
 <body>
   <header class="hero">
     <div>
-      <p class="eyebrow">CrunchCo Distribution · Monday 11 December 2026</p>
+      <p class="eyebrow">CrunchCo Distribution · Friday 11 December 2026 snapshot</p>
       <h1>Giftline Command</h1>
       <p class="subtitle">A revenue-first action queue for late suppliers, expiring lots and humid warehouse air — powered by InterSystems Supply Chain Orchestrator.</p>
     </div>
@@ -23,6 +23,18 @@
     <section id="status" class="status">Loading the SCO snapshot…</section>
 
     <section class="metrics" id="metrics"></section>
+
+    <section class="panel approval" id="approval" hidden>
+      <div>
+        <label for="rule" class="eyebrow">What if a recipe change is declined?</label>
+        <select id="rule"></select>
+        <p id="rule-detail"></p>
+      </div>
+      <div aria-live="polite">
+        <strong id="rule-impact"></strong>
+        <p id="rule-counts"></p>
+      </div>
+    </section>
 
     <section class="grid two-one">
       <article class="panel">
@@ -40,6 +52,7 @@
           <label>SKU <input name="sku" value="PART002"></label>
           <label>Location <input name="location" value="LOC-WARE-001"></label>
           <label>As of <input name="asOf" value="2026-12-11"></label>
+          <label>Min days <input name="minDays" type="number" min="0" max="365" value="21"></label>
           <button>Find next lot</button>
         </form>
         <pre id="lot-result">Waiting for a lookup…</pre>

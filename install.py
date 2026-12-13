@@ -359,6 +359,45 @@ def verify_rest(user: str, password: str) -> dict:
         return json.loads(response.read())
 
 
+def verify_auto_docs(user: str, password: str) -> dict:
+    code, spec = http_json("http://127.0.0.1:52773/giftline/openapi.json", user, password)
+    if code != 200 or not isinstance(spec, dict) or spec.get("openapi") != "3.0.3":
+        raise RuntimeError(f"AutoDocs OpenAPI verification failed with HTTP {code}: {spec}")
+    paths = spec.get("paths") or {}
+    if "/next-lot" not in paths or "/swap-desk" not in paths:
+        raise RuntimeError(f"AutoDocs OpenAPI spec missing expected routes: {sorted(paths)}")
+    auth = base64.b64encode(f"{user}:{password}".encode()).decode()
+    req = urllib.request.Request("http://127.0.0.1:52773/giftline/docs", headers={"Authorization": "Basic " + auth})
+    with urllib.request.urlopen(req, timeout=15) as response:
+        html_body = response.read().decode("utf-8", errors="replace")
+        if response.status != 200 or "DPI-I-767" not in html_body:
+            raise RuntimeError("AutoDocs /giftline/docs HTML verification failed")
+    return {
+        "idea": "DPI-I-767",
+        "docsUrl": "http://127.0.0.1:52773/giftline/docs",
+        "openApiUrl": "http://127.0.0.1:52773/giftline/openapi.json",
+        "openapiVersion": spec.get("openapi"),
+        "routeCount": len(paths),
+    }
+
+
+def verify_bi_feeds(user: str, password: str) -> dict:
+    feeds = {
+        "suppliers": "/giftline/bi/suppliers",
+        "purchaseOrders": "/giftline/bi/purchase-orders",
+        "swapProposals": "/giftline/bi/swap-desk",
+        "inventoryExpiry": "/giftline/bi/inventory-expiry?asOf=2026-12-11",
+        "humidity": "/giftline/bi/humidity",
+    }
+    counts: dict[str, int] = {}
+    for name, path in feeds.items():
+        code, payload = http_json("http://127.0.0.1:52773" + path, user, password)
+        if code != 200 or not isinstance(payload, list) or not payload:
+            raise RuntimeError(f"BI feed {path} verification failed with HTTP {code}")
+        counts[name] = len(payload)
+    return counts
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--keep-existing", action="store_true", help="do not recreate the demo containers")
@@ -401,6 +440,8 @@ def main() -> None:
     weather = run_humidity_feed("giftline-sco")
     next_lot = verify_rest(user, password)
     swap = verify_swap_desk(user, password)
+    auto_docs = verify_auto_docs(user, password)
+    bi_feeds = verify_bi_feeds(user, password)
 
     print("Starting the control tower...")
     docker_compose("up", "-d", "control", timeout=120)
@@ -415,6 +456,8 @@ def main() -> None:
         "sampleNextLot": next_lot,
         "humidity": weather,
         "swapDesk": swap,
+        "autoDocs": auto_docs,
+        "biFeeds": bi_feeds,
         "packaging": packaging,
         "nativeDashboard": "http://127.0.0.1:52773/csp/sc/_DeepSee.UserPortal.DashboardViewer.zen?DASHBOARD=Giftline/Sam%20Monday%20Morning.dashboard",
     }

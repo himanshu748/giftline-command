@@ -1,0 +1,139 @@
+table Suppliers
+	lineageTag: 30000001-0000-4000-8000-000000000001
+
+	measure 'Requested On-Time %' = DIVIDE(SUM(Suppliers[requestedOnTime]), SUM(Suppliers[requestedDue]), 0)
+		formatString: 0.0%
+		lineageTag: 30000001-0000-4000-8000-000000000101
+
+	measure 'Committed On-Time %' = DIVIDE(SUM(Suppliers[committedOnTime]), SUM(Suppliers[committedDue]), 0)
+		formatString: 0.0%
+		lineageTag: 30000001-0000-4000-8000-000000000102
+
+	measure 'Total Open Risk Value' = SUM(Suppliers[openRiskValue])
+		formatString: \$#,0.00
+		lineageTag: 30000001-0000-4000-8000-000000000103
+
+	measure 'Late + Incomplete Orders' = SUM(Suppliers[lateOrders]) + SUM(Suppliers[incompleteOrders])
+		formatString: #,0
+		lineageTag: 30000001-0000-4000-8000-000000000104
+
+	column supplierId
+		dataType: string
+		lineageTag: 30000001-0000-4000-8000-000000000201
+		summarizeBy: none
+		sourceColumn: supplierId
+
+	column supplierName
+		dataType: string
+		lineageTag: 30000001-0000-4000-8000-000000000202
+		summarizeBy: none
+		sourceColumn: supplierName
+
+	column totalOrders
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000001-0000-4000-8000-000000000203
+		summarizeBy: sum
+		sourceColumn: totalOrders
+
+	column requestedDue
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000001-0000-4000-8000-000000000204
+		summarizeBy: sum
+		sourceColumn: requestedDue
+
+	column requestedOnTime
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000001-0000-4000-8000-000000000205
+		summarizeBy: sum
+		sourceColumn: requestedOnTime
+
+	column requestedOnTimePct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 30000001-0000-4000-8000-000000000206
+		summarizeBy: average
+		sourceColumn: requestedOnTimePct
+
+	column committedDue
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000001-0000-4000-8000-000000000207
+		summarizeBy: sum
+		sourceColumn: committedDue
+
+	column committedOnTime
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000001-0000-4000-8000-000000000208
+		summarizeBy: sum
+		sourceColumn: committedOnTime
+
+	column committedOnTimePct
+		dataType: double
+		formatString: 0.00
+		lineageTag: 30000001-0000-4000-8000-000000000209
+		summarizeBy: average
+		sourceColumn: committedOnTimePct
+
+	column lateOrders
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000001-0000-4000-8000-000000000210
+		summarizeBy: sum
+		sourceColumn: lateOrders
+
+	column incompleteOrders
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000001-0000-4000-8000-000000000211
+		summarizeBy: sum
+		sourceColumn: incompleteOrders
+
+	column openRiskValue
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 30000001-0000-4000-8000-000000000212
+		summarizeBy: sum
+		sourceColumn: openRiskValue
+
+	column totalOrderValue
+		dataType: double
+		formatString: \$#,0.00
+		lineageTag: 30000001-0000-4000-8000-000000000213
+		summarizeBy: sum
+		sourceColumn: totalOrderValue
+
+	column avgDaysLate
+		dataType: double
+		formatString: 0.0
+		lineageTag: 30000001-0000-4000-8000-000000000214
+		summarizeBy: average
+		sourceColumn: avgDaysLate
+
+	partition Suppliers = m
+		mode: import
+		source =
+			let
+				Source = Json.Document(Web.Contents(ApiBaseUrl, [RelativePath = "/suppliers"])),
+				#"Converted to Table" = Table.FromRecords(Source),
+				#"Changed Type" = Table.TransformColumnTypes(#"Converted to Table", {
+					{"supplierId", type text},
+					{"supplierName", type text},
+					{"totalOrders", Int64.Type},
+					{"requestedDue", Int64.Type},
+					{"requestedOnTime", Int64.Type},
+					{"requestedOnTimePct", type number},
+					{"committedDue", Int64.Type},
+					{"committedOnTime", Int64.Type},
+					{"committedOnTimePct", type number},
+					{"lateOrders", Int64.Type},
+					{"incompleteOrders", Int64.Type},
+					{"openRiskValue", type number},
+					{"totalOrderValue", type number},
+					{"avgDaysLate", type number}
+				})
+			in
+				#"Changed Type"

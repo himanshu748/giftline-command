@@ -30,6 +30,7 @@ AS_OF = dt.date(2026, 12, 11)
 CACHE_SECONDS = 30
 
 IRIS_URL = os.environ.get("IRIS_URL", "http://127.0.0.1:52773").rstrip("/")
+PUBLIC_IRIS_URL = os.environ.get("PUBLIC_IRIS_URL", "http://127.0.0.1:52773").rstrip("/")
 IRIS_USER = os.environ.get("GIFTLINE_IRIS_USER", "giftline")
 IRIS_PASSWORD = os.environ.get("GIFTLINE_IRIS_PASSWORD", "")
 PORT = int(os.environ.get("PORT", "8080"))
@@ -394,6 +395,28 @@ def swap_action(swap: dict[str, Any]) -> dict[str, Any] | None:
     }
 
 
+def approval_scenarios(inputs: dict[str, Any]) -> list[dict[str, Any]]:
+    """Replan without one recipe permission at a time, keeping all other inputs fixed."""
+    products = inputs["products"]
+    bom = inputs["bom"]
+    scenarios = []
+    for rule in bom:
+        if not swap_desk._is_alternate(rule) or not rule.get("substitutefor"):
+            continue
+        remaining = [row for row in bom if row["uid"] != rule["uid"]]
+        summary = swap_desk.swap_plan(**dict(inputs, bom=remaining))["summary"]
+        scenarios.append({
+            "id": rule["uid"],
+            "basket": products.get(rule["productid"], {}).get("name") or rule["productid"],
+            "substitute": products.get(rule["itemid"], {}).get("name") or rule["itemid"],
+            "original": products.get(rule["substitutefor"], {}).get("name") or rule["substitutefor"],
+            "unpackedValue": summary["stillBlockedRevenue"],
+            "forecastShort": summary["forecastBasketsUnpacked"],
+            "storeLinesReady": summary["storeOrderLinesPackable"],
+        })
+    return sorted(scenarios, key=lambda row: (-row["unpackedValue"], row["id"]))
+
+
 def build_report() -> dict[str, Any]:
     data = fetch_data()
     products = product_index(data["products"])
@@ -402,7 +425,8 @@ def build_report() -> dict[str, Any]:
     demand = demand_shortages(data["openSales"], data["bom"], data["inventory"], products)
     inbound = inbound_analysis(data["openPurchase"], data["supplyLines"], data["supplyShipments"], products, suppliers)
     humidity = humidity_analysis(data["issues"], data["inventory"], products)
-    swap = swap_desk.compare(**swap_inputs(data, products))
+    inputs = swap_inputs(data, products)
+    swap = swap_desk.compare(**inputs)
     actions = build_actions(suppliers, expiry, demand, inbound, humidity)
     extra = swap_action(swap)
     if extra:
@@ -425,6 +449,7 @@ def build_report() -> dict[str, Any]:
         "inbound": inbound[:20],
         "humidity": humidity,
         "swapDesk": {
+            "approvalScenarios": approval_scenarios(inputs),
             "summary": swap["summary"],
             "comparison": swap["comparison"],
             "cards": swap["cards"][:8],
@@ -434,8 +459,11 @@ def build_report() -> dict[str, Any]:
         },
         "nativeProof": {
             "cube": "GiftlineSupplierPerformance",
-            "businessKpis": ["GiftlineRequestedOnTimePercent", "GiftlineCommittedOnTimePercent", "GiftlineOpenSupplierRiskValue"],
+            "businessKpis": ["GiftlineRequestedOnTimePercent", "GiftlineCommittedOnTimePercent", "GiftlineOpenSupplierRiskValue", "GiftlineDampHoursAhead"],
             "restApi": "/giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11",
+            "autoDocs": "/giftline/docs",
+            "openApi": "/giftline/openapi.json",
+            "biEndpoints": ["/api/bi/suppliers", "/api/bi/purchase-orders", "/api/bi/swap-desk", "/api/bi/inventory-expiry", "/api/bi/humidity"],
             "issueCategory": "WarehouseHumidity",
             "swapRules": "SC_Data.BOM rows with isAlternate=1 and substituteFor",
             "sourceTables": len(data["facts"]),
@@ -525,6 +553,31 @@ class Handler(SimpleHTTPRequestHandler):
             path = "/giftline/next-lot?" + urllib.parse.urlencode(params)
             try:
                 self.send_json(IRIS.get_json(path))
+            except urllib.error.HTTPError as exc:
+                try:
+                    payload = json.loads(exc.read())
+                except Exception:
+                    payload = {"error": "iris_error"}
+                self.send_json(payload, exc.code)
+            except Exception as exc:
+                self.send_json({"error": "iris_unavailable", "message": str(exc)}, 503)
+            return
+        if parsed.path in (
+            "/api/bi/suppliers",
+            "/api/bi/purchase-orders",
+            "/api/bi/swap-desk",
+            "/api/bi/inventory-expiry",
+            "/api/bi/humidity",
+            "/api/openapi.json",
+        ):
+            iris_path = "/giftline" + parsed.path[len("/api"):]
+            if parsed.query:
+                iris_path += "?" + parsed.query
+            try:
+                payload = IRIS.get_json(iris_path)
+                if parsed.path == "/api/openapi.json" and isinstance(payload, dict) and "servers" in payload:
+                    payload["servers"] = [{"url": f"{PUBLIC_IRIS_URL}/giftline", "description": "InterSystems IRIS %CSP.REST dispatch"}]
+                self.send_json(payload)
             except urllib.error.HTTPError as exc:
                 try:
                     payload = json.loads(exc.read())

@@ -78,6 +78,23 @@ class PowerBIContractTest(unittest.TestCase):
             self.assertIn("Web.Contents(ApiBaseUrl", text)
             self.assertIn("Json.Document(", text)
 
+    def test_humidity_trend_uses_a_measure_per_hour(self):
+        report = json.loads((REPORT_DIR / "report.json").read_text(encoding="utf-8"))
+        visuals = {}
+        for section in report["sections"]:
+            for container in section["visualContainers"]:
+                config = json.loads(container["config"])
+                visuals[config["name"]] = config["singleVisual"]
+        chart = visuals["line-humidity-forecast"]
+        projections = chart["projections"]
+        self.assertEqual(projections["Category"][0]["queryRef"], "HumidityReadings.startsAt")
+        # A raw column resolves in the model but leaves Desktop's line chart blank.
+        value = projections["Y"][0]["queryRef"]
+        fields = {field["Name"]: field for field in chart["prototypeQuery"]["Select"]}
+        self.assertIn("Measure", fields[value])
+        self.assertEqual(value, "HumidityReadings.Peak Humidity %")
+        self.assertEqual(fields[value]["Measure"]["Property"], "Peak Humidity %")
+
     def test_report_visuals_reference_valid_tmdl_symbols(self):
         symbols: dict[str, set[str]] = {}
         for table_name in EXPECTED_TABLES:

@@ -25,7 +25,39 @@ async function load() {
   }
 }
 
+function renderApprovals(desk) {
+  const panel = document.querySelector('#approval');
+  const scenarios = desk?.approvalScenarios || [];
+  panel.hidden = !scenarios.length;
+  if (panel.hidden) return;
+
+  const select = document.querySelector('#rule');
+  const previous = select.value;
+  select.replaceChildren(...scenarios.map(row => new Option(row.id + ' · ' + row.basket, row.id)));
+  if (scenarios.some(row => row.id === previous)) select.value = previous;
+
+  select.onchange = () => {
+    const row = scenarios[select.selectedIndex];
+    const baseline = desk.summary;
+    const difference = Math.round((row.unpackedValue - baseline.stillBlockedRevenue) * 100) / 100;
+    const extra = row.forecastShort - baseline.forecastBasketsUnpacked;
+    const value = Math.abs(difference).toLocaleString('en-US', {style: 'currency', currency: 'USD'});
+    const impact = document.querySelector('#rule-impact');
+    impact.textContent = difference === 0 ? 'Same packable value' :
+      value + (difference > 0 ? ' less' : ' more') + ' packable value';
+    impact.className = difference > 0 ? 'loss' : difference < 0 ? 'gain' : '';
+    document.querySelector('#rule-detail').textContent =
+      `Decline ${row.substitute} in place of ${row.original}. All other swaps stay available.`;
+    const change = extra === 0 ? 'Same forecast shortage' :
+      units(Math.abs(extra)) + (extra > 0 ? ' more' : ' fewer') + ' forecast baskets short';
+    document.querySelector('#rule-counts').textContent =
+      `${change} vs. all approvals · ${row.storeLinesReady} of ${baseline.storeOrderLines} store lines ready`;
+  };
+  select.onchange();
+}
+
 function render(data) {
+  renderApprovals(data.swapDesk);
   document.querySelector('#top-action').textContent = data.actions[0]?.title || 'No urgent action found';
   const h = data.headline;
   document.querySelector('#metrics').innerHTML = [

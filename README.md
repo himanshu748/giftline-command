@@ -4,7 +4,7 @@
 
 ![Giftline Command dashboard](docs/dashboard.png)
 
-**Online demo (read-only SCO snapshot):** <https://himanshu748.github.io/giftline-command/> (exported from a clean SCO CE `2026.1-1.7.3` install on the official Dec 11 snapshot; interactive FEFO lot picker runs client-side against exported SCO inventory lots; live weather polling, Embedded Python re-execution, and Management Portal require a local `python3 install.py` install)
+[Try the Monday snapshot](https://himanshu748.github.io/giftline-command/) · Compare ten recipe approvals and pick a lot from the exported SCO inventory. The local installation runs the planner against IRIS and polls live weather.
 
 [Watch the captioned Monday demo](https://himanshu748.github.io/giftline-command/giftline-demo.mp4) (3 min 41 sec, 1080p)
 
@@ -119,6 +119,10 @@ Open:
 The services bind to loopback (`127.0.0.1`) only.
 
 ## Demo flow for judges
+
+In **What if a recipe change is declined?**, select SWAP-006. Without the truffle substitution, another 895 forecast baskets stay unpacked and packable value falls by $56,136.05. Now select SWAP-002. Withholding that shortbread substitution leaves three more forecast baskets short but increases packable value by $3,690.03. All 812 store lines still fit in both scenarios.
+
+The control tower reruns the same Python planner once per alternate BOM row, removing only that permission. Each result compares with the full plan. The other panels keep the full plan so Sam can compare against it. Results can overlap because recipes share stock. The public replay stores all ten outcomes from SCO.
 
 1. Start at the control tower.
 2. Read the top answer: the first thing Sam should do.
@@ -262,7 +266,7 @@ See [`bi/README.md`](bi/README.md) for Power BI Desktop refresh steps. All five 
 | Embedded Python | `iris/Giftline/SwapDesk.cls` (`Giftline.SwapDesk.Run()`, `[ Language = python ]`, `/giftline/swap-desk`), `iris/Giftline/BI.cls`, `iris/Giftline/AutoDocs.cls`, and `iris/Giftline/Humidity/Feed.cls` | + |
 | Docker Container Usage | [`docker-compose.yml`](docker-compose.yml) + one-command [`install.py`](install.py) launching `intersystems/supplychainorchestrator-community:2026.1-1.7.3` + control tower | + |
 | IPM Package Deployment | [Download Giftline Command 1.0.0](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz) · [Install and verify in SC](#ipm-package). Archive tested on fresh SCO CE. Public registry publication requires a separate Open Exchange submission. | + |
-| Online Demo | <https://himanshu748.github.io/giftline-command/> (interactive read-only SCO Monday snapshot demo with client-side FEFO lot picker; no login required) | + |
+| Online Demo | <https://himanshu748.github.io/giftline-command/> (ten recipe scenarios and an interactive FEFO lot picker on a read-only SCO snapshot, no login required) | + |
 | Implement an InterSystems Community Idea | [DPI-I-767 — Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767) implemented in `iris/Giftline/AutoDocs.cls` and exposed at `/giftline/docs` + `/giftline/openapi.json` | + |
 | Find a Bug in Supply Chain Orchestrator | | |
 | Complete the Survey | | |

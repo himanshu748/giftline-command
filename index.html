@@ -7,12 +7,15 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-  <div style="background:#0f172a;color:#e2e8f0;padding:10px 20px;font-size:13px;border-bottom:2px solid #0284c7;">
-    <strong>Online Demo (Read-Only SCO Snapshot):</strong> Exported from a clean InterSystems SCO CE 2026.1-1.7.3 install on the official CrunchCo Dec 11 dataset. The FEFO lot picker runs client-side against the exported SCO inventory lots; live NWS weather polling, Embedded Python re-execution, and the native IRIS Management Portal require running <code>python3 install.py</code> locally. · <a href="./data/openapi.json" style="color:#7dd3fc;">OpenAPI 3.0.3 (DPI-I-767)</a> · <a href="https://github.com/himanshu748/giftline-command" style="color:#7dd3fc;">GitHub Repo</a>
+  <div class="snapshot">
+    Read-only SCO snapshot ·
+    <a href="giftline-demo.mp4">Watch the demo</a> ·
+    <a href="./data/openapi.json">OpenAPI</a> ·
+    <a href="https://github.com/himanshu748/giftline-command">Run locally</a>
   </div>
   <header class="hero">
     <div>
-      <p class="eyebrow">CrunchCo Distribution · Monday 11 December 2026</p>
+      <p class="eyebrow">CrunchCo Distribution · Friday 11 December 2026 snapshot</p>
       <h1>Giftline Command</h1>
       <p class="subtitle">A revenue-first action queue for late suppliers, expiring lots and humid warehouse air — powered by InterSystems Supply Chain Orchestrator.</p>
     </div>
@@ -27,6 +30,18 @@
 
     <section class="metrics" id="metrics"></section>
 
+    <section class="panel approval" id="approval" hidden>
+      <div>
+        <label for="rule" class="eyebrow">What if a recipe change is declined?</label>
+        <select id="rule"></select>
+        <p id="rule-detail"></p>
+      </div>
+      <div aria-live="polite">
+        <strong id="rule-impact"></strong>
+        <p id="rule-counts"></p>
+      </div>
+    </section>
+
     <section class="grid two-one">
       <article class="panel">
         <div class="panel-heading">
@@ -38,7 +53,7 @@
       <article class="panel accent">
         <p class="eyebrow">Native inventory API</p>
         <h2>FEFO lot picker</h2>
-        <p>Uses the IRIS REST API inside SCO. It skips expired lots and anything inside the three-week no-ship window.</p>
+        <p>Search the exported SCO inventory. Only lots with more than the chosen shelf life qualify.</p>
         <form id="lot-form" class="lot-form">
           <label>SKU <input name="sku" value="PART002"></label>
           <label>Location <input name="location" value="LOC-WARE-001"></label>
@@ -90,7 +105,7 @@
   </main>
 
   <footer>
-    Built for the InterSystems Holiday Rush Supply Chain contest. Local demo binds to loopback only.
+    Built for the InterSystems Holiday Rush Supply Chain contest. The Docker edition runs live weather updates and Embedded Python.
   </footer>
   <script src="./app.js"></script>
 </body>

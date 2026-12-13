@@ -50,7 +50,39 @@ async function load() {
   }
 }
 
+function renderApprovals(desk) {
+  const panel = document.querySelector('#approval');
+  const scenarios = desk?.approvalScenarios || [];
+  panel.hidden = !scenarios.length;
+  if (panel.hidden) return;
+
+  const select = document.querySelector('#rule');
+  const previous = select.value;
+  select.replaceChildren(...scenarios.map(row => new Option(row.id + ' · ' + row.basket, row.id)));
+  if (scenarios.some(row => row.id === previous)) select.value = previous;
+
+  select.onchange = () => {
+    const row = scenarios[select.selectedIndex];
+    const baseline = desk.summary;
+    const difference = Math.round((row.unpackedValue - baseline.stillBlockedRevenue) * 100) / 100;
+    const extra = row.forecastShort - baseline.forecastBasketsUnpacked;
+    const value = Math.abs(difference).toLocaleString('en-US', {style: 'currency', currency: 'USD'});
+    const impact = document.querySelector('#rule-impact');
+    impact.textContent = difference === 0 ? 'Same packable value' :
+      value + (difference > 0 ? ' less' : ' more') + ' packable value';
+    impact.className = difference > 0 ? 'loss' : difference < 0 ? 'gain' : '';
+    document.querySelector('#rule-detail').textContent =
+      `Decline ${row.substitute} in place of ${row.original}. All other swaps stay available.`;
+    const change = extra === 0 ? 'Same forecast shortage' :
+      units(Math.abs(extra)) + (extra > 0 ? ' more' : ' fewer') + ' forecast baskets short';
+    document.querySelector('#rule-counts').textContent =
+      `${change} vs. all approvals · ${row.storeLinesReady} of ${baseline.storeOrderLines} store lines ready`;
+  };
+  select.onchange();
+}
+
 function render(data) {
+  renderApprovals(data.swapDesk);
   document.querySelector('#top-action').textContent = data.actions[0]?.title || 'No urgent action found';
   const h = data.headline;
   document.querySelector('#metrics').innerHTML = [
@@ -121,7 +153,7 @@ function render(data) {
     DeepSee cubes: <code>${esc(data.nativeProof.cube)}</code>, <code>GiftlineWarehouseHumidity</code><br>
     Business KPIs: <code>${data.nativeProof.businessKpis.map(esc).join('</code>, <code>')}</code><br>
     IRIS REST inventory API: <code>${esc(data.nativeProof.restApi)}</code><br>
-    Auto-generated API docs (DPI-I-767): <a href="./data/openapi.json" target="_blank" rel="noreferrer">/giftline/docs</a> · <a href="./data/openapi.json" target="_blank" rel="noreferrer">openapi.json</a><br>
+    Exported API definition (DPI-I-767) · <a href="./data/openapi.json" target="_blank" rel="noreferrer">openapi.json</a><br>
     Power BI feeds: <code>/api/bi/suppliers</code>, <code>purchase-orders</code>, <code>swap-desk</code>, <code>inventory-expiry</code>, <code>humidity</code> (<code>bi/powerbi/GiftlineCommand.pbip</code>)<br>
     Issue category: <code>${esc(data.nativeProof.issueCategory)}</code>`;
 }

@@ -1274,7 +1274,99 @@
       "packLeadDays": 1,
       "cliffDays": 45,
       "supplierSlipPercentile": 80
-    }
+    },
+    "approvalScenarios": [
+      {
+        "id": "SWAP-006",
+        "basket": "Chocolate Deluxe Basket",
+        "substitute": "Milk Chocolate Truffles (12 ct)",
+        "original": "Dark Chocolate Santas",
+        "unpackedValue": 209390.98,
+        "forecastShort": 3902.0,
+        "storeLinesReady": 812
+      },
+      {
+        "id": "SWAP-007",
+        "basket": "Office Party Sharing Tray",
+        "substitute": "Milk Chocolate Truffles (12 ct)",
+        "original": "Dark Chocolate Santas",
+        "unpackedValue": 163758.86,
+        "forecastShort": 3114.0,
+        "storeLinesReady": 812
+      },
+      {
+        "id": "SWAP-005",
+        "basket": "Office Party Sharing Tray",
+        "substitute": "Shortbread Tin",
+        "original": "Gingerbread Cookies (10 ct)",
+        "unpackedValue": 162833.97,
+        "forecastShort": 3103.0,
+        "storeLinesReady": 812
+      },
+      {
+        "id": "SWAP-010",
+        "basket": "Winter Wonderland Grand Basket",
+        "substitute": "Peppermint Bark (8 oz)",
+        "original": "Candy Canes (12 ct)",
+        "unpackedValue": 156224.93,
+        "forecastShort": 3007.0,
+        "storeLinesReady": 812
+      },
+      {
+        "id": "SWAP-009",
+        "basket": "Gingerbread House Kit Basket",
+        "substitute": "Peppermint Bark (8 oz)",
+        "original": "Candy Canes (12 ct)",
+        "unpackedValue": 153399.93,
+        "forecastShort": 3007.0,
+        "storeLinesReady": 812
+      },
+      {
+        "id": "SWAP-008",
+        "basket": "Peppermint Lovers Basket",
+        "substitute": "Peppermint Bark (8 oz)",
+        "original": "Candy Canes (12 ct)",
+        "unpackedValue": 153264.93,
+        "forecastShort": 3007.0,
+        "storeLinesReady": 812
+      },
+      {
+        "id": "SWAP-001",
+        "basket": "Classic Holiday Cookie Basket",
+        "substitute": "Butter Sugar Cookies (12 ct)",
+        "original": "Gingerbread Cookies (10 ct)",
+        "unpackedValue": 153254.93,
+        "forecastShort": 3007.0,
+        "storeLinesReady": 812
+      },
+      {
+        "id": "SWAP-003",
+        "basket": "Gingerbread House Kit Basket",
+        "substitute": "Butter Sugar Cookies (12 ct)",
+        "original": "Gingerbread Cookies (10 ct)",
+        "unpackedValue": 153254.93,
+        "forecastShort": 3007.0,
+        "storeLinesReady": 812
+      },
+      {
+        "id": "SWAP-004",
+        "basket": "Office Party Sharing Tray",
+        "substitute": "Butter Sugar Cookies (12 ct)",
+        "original": "Gingerbread Cookies (10 ct)",
+        "unpackedValue": 153254.93,
+        "forecastShort": 3007.0,
+        "storeLinesReady": 812
+      },
+      {
+        "id": "SWAP-002",
+        "basket": "Classic Holiday Cookie Basket",
+        "substitute": "Shortbread Tin",
+        "original": "Gingerbread Cookies (10 ct)",
+        "unpackedValue": 149564.9,
+        "forecastShort": 3010.0,
+        "storeLinesReady": 812
+      }
+    ]
   },
   "nativeProof": {
     "cube": "GiftlineSupplierPerformance",

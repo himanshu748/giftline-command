@@ -82,7 +82,7 @@ table SwapProposals
 		source =
 			let
 				Source = Json.Document(Web.Contents(ApiBaseUrl, [RelativePath = "/swap-desk"])),
-				#"Converted to Table" = Table.FromRecords(Source),
+				#"Converted to Table" = Table.FromRecords(Source, {"snapshotDate", "product", "productName", "swapText", "lines", "baskets", "revenue", "cliffUnitsUsed", "firstShip", "lots"}, MissingField.UseNull),
 				#"Changed Type" = Table.TransformColumnTypes(#"Converted to Table", {
 					{"snapshotDate", type text},
 					{"product", type text},

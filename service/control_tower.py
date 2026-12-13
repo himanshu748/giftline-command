@@ -30,6 +30,7 @@ AS_OF = dt.date(2026, 12, 11)
 CACHE_SECONDS = 30
 
 IRIS_URL = os.environ.get("IRIS_URL", "http://127.0.0.1:52773").rstrip("/")
+PUBLIC_IRIS_URL = os.environ.get("PUBLIC_IRIS_URL", "http://127.0.0.1:52773").rstrip("/")
 IRIS_USER = os.environ.get("GIFTLINE_IRIS_USER", "giftline")
 IRIS_PASSWORD = os.environ.get("GIFTLINE_IRIS_PASSWORD", "")
 PORT = int(os.environ.get("PORT", "8080"))
@@ -549,7 +550,10 @@ class Handler(SimpleHTTPRequestHandler):
             if parsed.query:
                 iris_path += "?" + parsed.query
             try:
-                self.send_json(IRIS.get_json(iris_path))
+                payload = IRIS.get_json(iris_path)
+                if parsed.path == "/api/openapi.json" and isinstance(payload, dict) and "servers" in payload:
+                    payload["servers"] = [{"url": f"{PUBLIC_IRIS_URL}/giftline", "description": "InterSystems IRIS %CSP.REST dispatch"}]
+                self.send_json(payload)
             except urllib.error.HTTPError as exc:
                 try:
                     payload = json.loads(exc.read())

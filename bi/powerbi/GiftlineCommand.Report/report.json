@@ -1,0 +1,168 @@
+{
+  "config": "{\"version\":\"5.59\",\"themeCollection\":{\"baseTheme\":{\"name\":\"CY24SU10\",\"version\":\"5.59\",\"type\":2}},\"activeSectionIndex\":0,\"defaultDrillFilterOtherVisuals\":true,\"settings\":{\"useNewFilterPaneExperience\":true,\"allowChangeFilterTypes\":true,\"useStylableVisualContainerHeader\":true}}",
+  "layoutOptimization": 0,
+  "sections": [
+    {
+      "config": "{}",
+      "displayName": "Supplier Call List",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "ReportSectionSupplierCallList",
+      "ordinal": 0,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"slicer-supplier\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":20,\"z\":0,\"width\":280,\"height\":680}}],\"singleVisual\":{\"visualType\":\"slicer\",\"projections\":{\"Values\":[{\"queryRef\":\"Suppliers.supplierName\",\"active\":true}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"s\",\"Entity\":\"Suppliers\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"s\"}},\"Property\":\"supplierName\"},\"Name\":\"Suppliers.supplierName\"}]},\"vcObjects\":{\"title\":[{\"properties\":{\"show\":{\"expr\":{\"Literal\":{\"Value\":\"true\"}}},\"text\":{\"expr\":{\"Literal\":{\"Value\":\"'Select Supplier to Call'\"}}}}}]}}}",
+          "filters": "[]",
+          "height": 680.0,
+          "width": 280.0,
+          "x": 20.0,
+          "y": 20.0,
+          "z": 0.0
+        },
+        {
+          "config": "{\"name\":\"card-req-otif\",\"layouts\":[{\"id\":0,\"position\":{\"x\":320,\"y\":20,\"z\":1000,\"width\":300,\"height\":120}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"Suppliers.Requested On-Time %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"s\",\"Entity\":\"Suppliers\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"s\"}},\"Property\":\"Requested On-Time %\"},\"Name\":\"Suppliers.Requested On-Time %\"}]}}}",
+          "filters": "[]",
+          "height": 120.0,
+          "width": 300.0,
+          "x": 320.0,
+          "y": 20.0,
+          "z": 1000.0
+        },
+        {
+          "config": "{\"name\":\"card-com-otif\",\"layouts\":[{\"id\":0,\"position\":{\"x\":640,\"y\":20,\"z\":2000,\"width\":300,\"height\":120}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"Suppliers.Committed On-Time %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"s\",\"Entity\":\"Suppliers\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"s\"}},\"Property\":\"Committed On-Time %\"},\"Name\":\"Suppliers.Committed On-Time %\"}]}}}",
+          "filters": "[]",
+          "height": 120.0,
+          "width": 300.0,
+          "x": 640.0,
+          "y": 20.0,
+          "z": 2000.0
+        },
+        {
+          "config": "{\"name\":\"card-open-risk\",\"layouts\":[{\"id\":0,\"position\":{\"x\":960,\"y\":20,\"z\":3000,\"width\":300,\"height\":120}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"Suppliers.Total Open Risk Value\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"s\",\"Entity\":\"Suppliers\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"s\"}},\"Property\":\"Total Open Risk Value\"},\"Name\":\"Suppliers.Total Open Risk Value\"}]}}}",
+          "filters": "[]",
+          "height": 120.0,
+          "width": 300.0,
+          "x": 960.0,
+          "y": 20.0,
+          "z": 3000.0
+        },
+        {
+          "config": "{\"name\":\"bar-supplier-otif\",\"layouts\":[{\"id\":0,\"position\":{\"x\":320,\"y\":160,\"z\":4000,\"width\":940,\"height\":240}}],\"singleVisual\":{\"visualType\":\"clusteredBarChart\",\"projections\":{\"Category\":[{\"queryRef\":\"Suppliers.supplierName\",\"active\":true}],\"Y\":[{\"queryRef\":\"Suppliers.Requested On-Time %\"},{\"queryRef\":\"Suppliers.Committed On-Time %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"s\",\"Entity\":\"Suppliers\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"s\"}},\"Property\":\"supplierName\"},\"Name\":\"Suppliers.supplierName\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"s\"}},\"Property\":\"Requested On-Time %\"},\"Name\":\"Suppliers.Requested On-Time %\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"s\"}},\"Property\":\"Committed On-Time %\"},\"Name\":\"Suppliers.Committed On-Time %\"}]}}}",
+          "filters": "[]",
+          "height": 240.0,
+          "width": 940.0,
+          "x": 320.0,
+          "y": 160.0,
+          "z": 4000.0
+        },
+        {
+          "config": "{\"name\":\"table-late-pos\",\"layouts\":[{\"id\":0,\"position\":{\"x\":320,\"y\":420,\"z\":5000,\"width\":940,\"height\":280}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"PurchaseOrders.purchaseOrderId\"},{\"queryRef\":\"PurchaseOrders.supplierName\"},{\"queryRef\":\"PurchaseOrders.requestedBucket\"},{\"queryRef\":\"PurchaseOrders.committedBucket\"},{\"queryRef\":\"PurchaseOrders.daysLate\"},{\"queryRef\":\"PurchaseOrders.openRiskValue\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"p\",\"Entity\":\"PurchaseOrders\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"p\"}},\"Property\":\"purchaseOrderId\"},\"Name\":\"PurchaseOrders.purchaseOrderId\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"p\"}},\"Property\":\"supplierName\"},\"Name\":\"PurchaseOrders.supplierName\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"p\"}},\"Property\":\"requestedBucket\"},\"Name\":\"PurchaseOrders.requestedBucket\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"p\"}},\"Property\":\"committedBucket\"},\"Name\":\"PurchaseOrders.committedBucket\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"p\"}},\"Property\":\"daysLate\"},\"Name\":\"PurchaseOrders.daysLate\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"p\"}},\"Property\":\"openRiskValue\"},\"Name\":\"PurchaseOrders.openRiskValue\"}]}}}",
+          "filters": "[]",
+          "height": 280.0,
+          "width": 940.0,
+          "x": 320.0,
+          "y": 420.0,
+          "z": 5000.0
+        }
+      ],
+      "width": 1280.0
+    },
+    {
+      "config": "{}",
+      "displayName": "Swap Desk & Expiry Cliff",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "ReportSectionSwapDesk",
+      "ordinal": 1,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"card-swap-rev\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":20,\"z\":0,\"width\":400,\"height\":120}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"SwapProposals.Swap Proposal Revenue\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"sw\",\"Entity\":\"SwapProposals\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"sw\"}},\"Property\":\"Swap Proposal Revenue\"},\"Name\":\"SwapProposals.Swap Proposal Revenue\"}]}}}",
+          "filters": "[]",
+          "height": 120.0,
+          "width": 400.0,
+          "x": 20.0,
+          "y": 20.0,
+          "z": 0.0
+        },
+        {
+          "config": "{\"name\":\"card-swap-baskets\",\"layouts\":[{\"id\":0,\"position\":{\"x\":440,\"y\":20,\"z\":1000,\"width\":400,\"height\":120}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"SwapProposals.Swapped Baskets\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"sw\",\"Entity\":\"SwapProposals\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"sw\"}},\"Property\":\"Swapped Baskets\"},\"Name\":\"SwapProposals.Swapped Baskets\"}]}}}",
+          "filters": "[]",
+          "height": 120.0,
+          "width": 400.0,
+          "x": 440.0,
+          "y": 20.0,
+          "z": 1000.0
+        },
+        {
+          "config": "{\"name\":\"card-expiring-21d\",\"layouts\":[{\"id\":0,\"position\":{\"x\":860,\"y\":20,\"z\":2000,\"width\":400,\"height\":120}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"InventoryExpiry.Expiring <= 21d Units\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"inv\",\"Entity\":\"InventoryExpiry\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"inv\"}},\"Property\":\"Expiring <= 21d Units\"},\"Name\":\"InventoryExpiry.Expiring <= 21d Units\"}]}}}",
+          "filters": "[]",
+          "height": 120.0,
+          "width": 400.0,
+          "x": 860.0,
+          "y": 20.0,
+          "z": 2000.0
+        },
+        {
+          "config": "{\"name\":\"table-swap-proposals\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":160,\"z\":3000,\"width\":1240,\"height\":260}}],\"singleVisual\":{\"visualType\":\"tableEx\",\"projections\":{\"Values\":[{\"queryRef\":\"SwapProposals.productName\"},{\"queryRef\":\"SwapProposals.swapText\"},{\"queryRef\":\"SwapProposals.baskets\"},{\"queryRef\":\"SwapProposals.revenue\"},{\"queryRef\":\"SwapProposals.cliffUnitsUsed\"},{\"queryRef\":\"SwapProposals.firstShip\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"sw\",\"Entity\":\"SwapProposals\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"sw\"}},\"Property\":\"productName\"},\"Name\":\"SwapProposals.productName\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"sw\"}},\"Property\":\"swapText\"},\"Name\":\"SwapProposals.swapText\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"sw\"}},\"Property\":\"baskets\"},\"Name\":\"SwapProposals.baskets\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"sw\"}},\"Property\":\"revenue\"},\"Name\":\"SwapProposals.revenue\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"sw\"}},\"Property\":\"cliffUnitsUsed\"},\"Name\":\"SwapProposals.cliffUnitsUsed\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"sw\"}},\"Property\":\"firstShip\"},\"Name\":\"SwapProposals.firstShip\"}]}}}",
+          "filters": "[]",
+          "height": 260.0,
+          "width": 1240.0,
+          "x": 20.0,
+          "y": 160.0,
+          "z": 3000.0
+        },
+        {
+          "config": "{\"name\":\"bar-expiry-buckets\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":440,\"z\":4000,\"width\":1240,\"height\":260}}],\"singleVisual\":{\"visualType\":\"clusteredColumnChart\",\"projections\":{\"Category\":[{\"queryRef\":\"InventoryExpiry.expiryBucket\",\"active\":true}],\"Y\":[{\"queryRef\":\"InventoryExpiry.On-Hand Units\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"inv\",\"Entity\":\"InventoryExpiry\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"inv\"}},\"Property\":\"expiryBucket\"},\"Name\":\"InventoryExpiry.expiryBucket\"},{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"inv\"}},\"Property\":\"On-Hand Units\"},\"Name\":\"InventoryExpiry.On-Hand Units\"}]}}}",
+          "filters": "[]",
+          "height": 260.0,
+          "width": 1240.0,
+          "x": 20.0,
+          "y": 440.0,
+          "z": 4000.0
+        }
+      ],
+      "width": 1280.0
+    },
+    {
+      "config": "{}",
+      "displayName": "Warehouse Humidity Watch",
+      "displayOption": 1,
+      "filters": "[]",
+      "height": 720.0,
+      "name": "ReportSectionHumidity",
+      "ordinal": 2,
+      "visualContainers": [
+        {
+          "config": "{\"name\":\"card-damp-hours\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":20,\"z\":0,\"width\":610,\"height\":120}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"HumidityReadings.Damp Hours Ahead\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"h\",\"Entity\":\"HumidityReadings\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"h\"}},\"Property\":\"Damp Hours Ahead\"},\"Name\":\"HumidityReadings.Damp Hours Ahead\"}]}}}",
+          "filters": "[]",
+          "height": 120.0,
+          "width": 610.0,
+          "x": 20.0,
+          "y": 20.0,
+          "z": 0.0
+        },
+        {
+          "config": "{\"name\":\"card-peak-rh\",\"layouts\":[{\"id\":0,\"position\":{\"x\":650,\"y\":20,\"z\":1000,\"width\":610,\"height\":120}}],\"singleVisual\":{\"visualType\":\"card\",\"projections\":{\"Values\":[{\"queryRef\":\"HumidityReadings.Peak Humidity %\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"h\",\"Entity\":\"HumidityReadings\",\"Type\":0}],\"Select\":[{\"Measure\":{\"Expression\":{\"SourceRef\":{\"Source\":\"h\"}},\"Property\":\"Peak Humidity %\"},\"Name\":\"HumidityReadings.Peak Humidity %\"}]}}}",
+          "filters": "[]",
+          "height": 120.0,
+          "width": 610.0,
+          "x": 650.0,
+          "y": 20.0,
+          "z": 1000.0
+        },
+        {
+          "config": "{\"name\":\"line-humidity-forecast\",\"layouts\":[{\"id\":0,\"position\":{\"x\":20,\"y\":160,\"z\":2000,\"width\":1240,\"height\":540}}],\"singleVisual\":{\"visualType\":\"lineChart\",\"projections\":{\"Category\":[{\"queryRef\":\"HumidityReadings.startsAt\",\"active\":true}],\"Y\":[{\"queryRef\":\"HumidityReadings.relativeHumidity\"}]},\"prototypeQuery\":{\"Version\":2,\"From\":[{\"Name\":\"h\",\"Entity\":\"HumidityReadings\",\"Type\":0}],\"Select\":[{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"h\"}},\"Property\":\"startsAt\"},\"Name\":\"HumidityReadings.startsAt\"},{\"Column\":{\"Expression\":{\"SourceRef\":{\"Source\":\"h\"}},\"Property\":\"relativeHumidity\"},\"Name\":\"HumidityReadings.relativeHumidity\"}]}}}",
+          "filters": "[]",
+          "height": 540.0,
+          "width": 1240.0,
+          "x": 20.0,
+          "y": 160.0,
+          "z": 2000.0
+        }
+      ],
+      "width": 1280.0
+    }
+  ]
+}

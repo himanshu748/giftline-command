@@ -434,8 +434,11 @@ def build_report() -> dict[str, Any]:
         },
         "nativeProof": {
             "cube": "GiftlineSupplierPerformance",
-            "businessKpis": ["GiftlineRequestedOnTimePercent", "GiftlineCommittedOnTimePercent", "GiftlineOpenSupplierRiskValue"],
+            "businessKpis": ["GiftlineRequestedOnTimePercent", "GiftlineCommittedOnTimePercent", "GiftlineOpenSupplierRiskValue", "GiftlineDampHoursAhead"],
             "restApi": "/giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11",
+            "autoDocs": "/giftline/docs",
+            "openApi": "/giftline/openapi.json",
+            "biEndpoints": ["/api/bi/suppliers", "/api/bi/purchase-orders", "/api/bi/swap-desk", "/api/bi/inventory-expiry", "/api/bi/humidity"],
             "issueCategory": "WarehouseHumidity",
             "swapRules": "SC_Data.BOM rows with isAlternate=1 and substituteFor",
             "sourceTables": len(data["facts"]),
@@ -525,6 +528,28 @@ class Handler(SimpleHTTPRequestHandler):
             path = "/giftline/next-lot?" + urllib.parse.urlencode(params)
             try:
                 self.send_json(IRIS.get_json(path))
+            except urllib.error.HTTPError as exc:
+                try:
+                    payload = json.loads(exc.read())
+                except Exception:
+                    payload = {"error": "iris_error"}
+                self.send_json(payload, exc.code)
+            except Exception as exc:
+                self.send_json({"error": "iris_unavailable", "message": str(exc)}, 503)
+            return
+        if parsed.path in (
+            "/api/bi/suppliers",
+            "/api/bi/purchase-orders",
+            "/api/bi/swap-desk",
+            "/api/bi/inventory-expiry",
+            "/api/bi/humidity",
+            "/api/openapi.json",
+        ):
+            iris_path = "/giftline" + parsed.path[len("/api"):]
+            if parsed.query:
+                iris_path += "?" + parsed.query
+            try:
+                self.send_json(IRIS.get_json(iris_path))
             except urllib.error.HTTPError as exc:
                 try:
                     payload = json.loads(exc.read())

@@ -1,0 +1,93 @@
+table InventoryExpiry
+	lineageTag: 30000004-0000-4000-8000-000000000001
+
+	measure 'On-Hand Units' = SUM(InventoryExpiry[quantity])
+		formatString: #,0
+		lineageTag: 30000004-0000-4000-8000-000000000101
+
+	measure 'Expiring <= 21d Units' = CALCULATE(SUM(InventoryExpiry[quantity]), InventoryExpiry[expiryBucket] IN {"expired", "within21Days"})
+		formatString: #,0
+		lineageTag: 30000004-0000-4000-8000-000000000102
+
+	column lotId
+		dataType: string
+		lineageTag: 30000004-0000-4000-8000-000000000201
+		summarizeBy: none
+		sourceColumn: lotId
+
+	column locationId
+		dataType: string
+		lineageTag: 30000004-0000-4000-8000-000000000202
+		summarizeBy: none
+		sourceColumn: locationId
+
+	column productId
+		dataType: string
+		lineageTag: 30000004-0000-4000-8000-000000000203
+		summarizeBy: none
+		sourceColumn: productId
+
+	column productName
+		dataType: string
+		lineageTag: 30000004-0000-4000-8000-000000000204
+		summarizeBy: none
+		sourceColumn: productName
+
+	column category
+		dataType: string
+		lineageTag: 30000004-0000-4000-8000-000000000205
+		summarizeBy: none
+		sourceColumn: category
+
+	column quantity
+		dataType: double
+		formatString: #,0
+		lineageTag: 30000004-0000-4000-8000-000000000206
+		summarizeBy: sum
+		sourceColumn: quantity
+
+	column unit
+		dataType: string
+		lineageTag: 30000004-0000-4000-8000-000000000207
+		summarizeBy: none
+		sourceColumn: unit
+
+	column expirationDate
+		dataType: string
+		lineageTag: 30000004-0000-4000-8000-000000000208
+		summarizeBy: none
+		sourceColumn: expirationDate
+
+	column daysToExpiry
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000004-0000-4000-8000-000000000209
+		summarizeBy: average
+		sourceColumn: daysToExpiry
+
+	column expiryBucket
+		dataType: string
+		lineageTag: 30000004-0000-4000-8000-000000000210
+		summarizeBy: none
+		sourceColumn: expiryBucket
+
+	partition InventoryExpiry = m
+		mode: import
+		source =
+			let
+				Source = Json.Document(Web.Contents(ApiBaseUrl, [RelativePath = "/inventory-expiry", Query = [asOf = "2026-12-11"]])),
+				#"Converted to Table" = Table.FromRecords(Source),
+				#"Changed Type" = Table.TransformColumnTypes(#"Converted to Table", {
+					{"lotId", type text},
+					{"locationId", type text},
+					{"productId", type text},
+					{"productName", type text},
+					{"category", type text},
+					{"quantity", type number},
+					{"unit", type text},
+					{"expirationDate", type text},
+					{"daysToExpiry", Int64.Type},
+					{"expiryBucket", type text}
+				})
+			in
+				#"Changed Type"

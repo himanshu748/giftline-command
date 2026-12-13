@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "SemanticModel",
+    "displayName": "GiftlineCommand"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "8f2a7c10-4b3e-4d9a-9c12-71e0a5d3b601"
+  }
+}

@@ -10,9 +10,16 @@ XData UrlMap [ XMLNamespace = "http://www.intersystems.com/urlmap" ]
 {
 <Routes>
     <Route Url="/health" Method="GET" Call="Health"/>
+    <Route Url="/docs" Method="GET" Call="Docs"/>
+    <Route Url="/openapi.json" Method="GET" Call="OpenAPI"/>
     <Route Url="/next-lot" Method="GET" Call="NextLot"/>
     <Route Url="/supplier-facts" Method="GET" Call="SupplierFacts"/>
     <Route Url="/swap-desk" Method="GET" Call="SwapDesk"/>
+    <Route Url="/bi/suppliers" Method="GET" Call="BISuppliers"/>
+    <Route Url="/bi/purchase-orders" Method="GET" Call="BIPurchaseOrders"/>
+    <Route Url="/bi/swap-desk" Method="GET" Call="BISwapDesk"/>
+    <Route Url="/bi/inventory-expiry" Method="GET" Call="BIInventoryExpiry"/>
+    <Route Url="/bi/humidity" Method="GET" Call="BIHumidity"/>
 </Routes>
 }
 
@@ -32,6 +39,9 @@ ClassMethod Install() As %Status
     Quit ##class(Security.Applications).Create(path,.properties)
 }
 
+/// Service health probe.
+/// @summary Check Giftline REST API health
+/// @tag System
 ClassMethod Health() As %Status
 {
     Set body=##class(%DynamicObject).%New()
@@ -40,9 +50,39 @@ ClassMethod Health() As %Status
     Quit ..Send("200 OK",body)
 }
 
+/// Serve the auto-generated interactive API documentation UI (Community Opportunity DPI-I-767).
+/// @summary Interactive OpenAPI documentation UI (DPI-I-767)
+/// @tag AutoDocs (DPI-I-767)
+ClassMethod Docs() As %Status
+{
+    Set %response.Status="200 OK"
+    Set %response.ContentType="text/html; charset=utf-8"
+    Write ##class(Giftline.AutoDocs).RenderUI("/giftline/openapi.json","Giftline Command - Interactive API Docs")
+    Quit $$$OK
+}
+
+/// Dynamically introspect any compiled %CSP.REST dispatch class into an OpenAPI 3.0.3 schema (DPI-I-767).
+/// @summary Live OpenAPI 3.0.3 specification from %CSP.REST UrlMap
+/// @tag AutoDocs (DPI-I-767)
+/// @param class optional default=Giftline.REST Compiled %CSP.REST class to introspect
+ClassMethod OpenAPI() As %Status
+{
+    Set cls=..Param("class")
+    If cls="" Set cls="Giftline.REST"
+    If '..CleanClass(cls) Quit ..SendError("400 Bad Request","invalid_parameters","class must be a valid IRIS class name")
+    Set json=##class(Giftline.AutoDocs).OpenAPISpec(cls,"/giftline")
+    Quit ..SendRawJSON(json)
+}
+
 /// Return the earliest-expiring lot that can still ship after the sellable window.
 /// The window defaults to 21 days (the contest's "within the next 3 weeks" rule) and can be
 /// changed per call with minDays=0..365. A lot expiring exactly on asOf + minDays is too soon.
+/// @summary FEFO next-expiring eligible inventory lot
+/// @tag Warehouse Operations
+/// @param sku required default=PART002 Product SKU ID
+/// @param location required default=LOC-WARE-001 Warehouse site location ID
+/// @param asOf required default=2026-12-11 Snapshot reference date (YYYY-MM-DD)
+/// @param minDays optional default=21 Minimum sellable days remaining after asOf (0..365)
 ClassMethod NextLot() As %Status
 {
     Set sku=..Param("sku")
@@ -81,6 +121,9 @@ ClassMethod NextLot() As %Status
 }
 
 /// Run Swap Desk inside IRIS (Embedded Python) and return the plan with and without swaps.
+/// @summary Run Swap Desk planner in Embedded Python
+/// @tag Warehouse Operations
+/// @param asOf optional default=2026-12-11 Snapshot reference date (YYYY-MM-DD)
 ClassMethod SwapDesk() As %Status
 {
     Set asOf=..Param("asOf")
@@ -92,13 +135,12 @@ ClassMethod SwapDesk() As %Status
         Quit
     }
     If $Get(json)="" Quit ..SendError("500 Internal Server Error","swap_desk_failed","Swap Desk could not run inside IRIS")
-    Set %response.Status="200 OK"
-    Set %response.ContentType="application/json"
-    Write json
-    Quit $$$OK
+    Quit ..SendRawJSON(json)
 }
 
-/// Read back the scored supplier facts used by the native cube.
+/// Read back the top 100 scored supplier facts used by the native cube.
+/// @summary Top 100 scored supplier purchase-order facts
+/// @tag Warehouse Operations
 ClassMethod SupplierFacts() As %Status
 {
     Set rows=##class(%DynamicArray).%New()
@@ -126,6 +168,50 @@ ClassMethod SupplierFacts() As %Status
     Quit ..Send("200 OK",body)
 }
 
+/// Tabular supplier reliability summary for Power BI / Tableau.
+/// @summary BI table: Supplier OTIF & open risk
+/// @tag Power BI Data Feeds
+ClassMethod BISuppliers() As %Status
+{
+    Quit ..SendRawJSON(##class(Giftline.BI).Suppliers())
+}
+
+/// Complete scored purchase-order fact table for Power BI / Tableau.
+/// @summary BI table: All scored purchase orders
+/// @tag Power BI Data Feeds
+ClassMethod BIPurchaseOrders() As %Status
+{
+    Quit ..SendRawJSON(##class(Giftline.BI).PurchaseOrders())
+}
+
+/// Swap Desk alternate-recipe proposals for Power BI / Tableau.
+/// @summary BI table: Swap Desk recipe proposals
+/// @tag Power BI Data Feeds
+ClassMethod BISwapDesk() As %Status
+{
+    Quit ..SendRawJSON(##class(Giftline.BI).SwapProposals())
+}
+
+/// Positive-stock inventory lots with FEFO expiry buckets for Power BI / Tableau.
+/// @summary BI table: Inventory lots & expiry buckets
+/// @tag Power BI Data Feeds
+/// @param asOf optional default=2026-12-11 Snapshot reference date (YYYY-MM-DD)
+ClassMethod BIInventoryExpiry() As %Status
+{
+    Set asOf=..Param("asOf")
+    If asOf="" Set asOf="2026-12-11"
+    If '..DateOnly(asOf) Quit ..SendError("400 Bad Request","invalid_parameters","asOf must be YYYY-MM-DD")
+    Quit ..SendRawJSON(##class(Giftline.BI).InventoryExpiry(asOf))
+}
+
+/// Current hourly warehouse humidity readings for Power BI / Tableau.
+/// @summary BI table: Warehouse hourly humidity forecast
+/// @tag Power BI Data Feeds
+ClassMethod BIHumidity() As %Status
+{
+    Quit ..SendRawJSON(##class(Giftline.BI).Humidity())
+}
+
 ClassMethod Param(name As %String) As %String [ Private ]
 {
     If $Data(%request.Data(name,2)) Quit ""
@@ -136,6 +222,12 @@ ClassMethod CleanId(value As %String) As %Boolean [ Private ]
 {
     If ($Length(value)<1)!($Length(value)>128) Quit 0
     Quit value?1(1AN,1"-",1"_",1".",1" ")0.127(1AN,1"-",1"_",1".",1" ")
+}
+
+ClassMethod CleanClass(value As %String) As %Boolean [ Private ]
+{
+    If ($Length(value)<1)!($Length(value)>128) Quit 0
+    Quit value?1(1A,1"%")0.127(1AN,1".")
 }
 
 ClassMethod DateOnly(value As %String) As %Boolean [ Private ]
@@ -157,6 +249,14 @@ ClassMethod Send(httpStatus As %String, body As %DynamicObject) As %Status [ Pri
     Set %response.Status=httpStatus
     Set %response.ContentType="application/json"
     Write body.%ToJSON()
+    Quit $$$OK
+}
+
+ClassMethod SendRawJSON(json As %String) As %Status [ Private ]
+{
+    Set %response.Status="200 OK"
+    Set %response.ContentType="application/json"
+    Write json
     Quit $$$OK
 }
 

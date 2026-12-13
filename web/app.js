@@ -92,10 +92,12 @@ function render(data) {
   const issues = data.humidity.openIssues;
   document.querySelector('#humidity').innerHTML = issues.length ? issues.map(issue => `<div class="issue"><strong>${esc(issue.uid)}</strong><br>${esc(issue.description)}<br><small>Window: ${esc((issue.window || []).join(' → '))}<br>Peak outdoor RH: ${esc(issue.peakOutdoorRelativeHumidityPct)}%</small></div>`).join('') : '<p>No open humidity issue is registered.</p>';
   document.querySelector('#native-proof').innerHTML = `
-    <strong>Native SCO evidence</strong><br>
-    DeepSee cube: <code>${esc(data.nativeProof.cube)}</code><br>
+    <strong>Native SCO evidence &amp; judge links</strong><br>
+    DeepSee cubes: <code>${esc(data.nativeProof.cube)}</code>, <code>GiftlineWarehouseHumidity</code><br>
     Business KPIs: <code>${data.nativeProof.businessKpis.map(esc).join('</code>, <code>')}</code><br>
     IRIS REST inventory API: <code>${esc(data.nativeProof.restApi)}</code><br>
+    Auto-generated API docs (DPI-I-767): <a href="http://127.0.0.1:52773/giftline/docs" target="_blank" rel="noreferrer">/giftline/docs</a> · <a href="/api/openapi.json" target="_blank" rel="noreferrer">openapi.json</a><br>
+    Power BI feeds: <code>/api/bi/suppliers</code>, <code>purchase-orders</code>, <code>swap-desk</code>, <code>inventory-expiry</code>, <code>humidity</code> (<code>bi/powerbi/GiftlineCommand.pbip</code>)<br>
     Issue category: <code>${esc(data.nativeProof.issueCategory)}</code>`;
 }
 

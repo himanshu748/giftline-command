@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "GiftlineCommand"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "9a3b8d21-5c4f-4e0b-8d23-82f1b6e4c702"
+  }
+}

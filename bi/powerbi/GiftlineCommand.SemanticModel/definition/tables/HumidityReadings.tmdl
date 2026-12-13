@@ -1,0 +1,58 @@
+table HumidityReadings
+	lineageTag: 30000005-0000-4000-8000-000000000001
+
+	measure 'Damp Hours Ahead' = SUM(HumidityReadings[inDampRun])
+		formatString: #,0
+		lineageTag: 30000005-0000-4000-8000-000000000101
+
+	measure 'Peak Humidity %' = MAX(HumidityReadings[relativeHumidity])
+		formatString: 0.0
+		lineageTag: 30000005-0000-4000-8000-000000000102
+
+	column locationId
+		dataType: string
+		lineageTag: 30000005-0000-4000-8000-000000000201
+		summarizeBy: none
+		sourceColumn: locationId
+
+	column startsAt
+		dataType: string
+		lineageTag: 30000005-0000-4000-8000-000000000202
+		summarizeBy: none
+		sourceColumn: startsAt
+
+	column relativeHumidity
+		dataType: double
+		formatString: 0.0
+		lineageTag: 30000005-0000-4000-8000-000000000203
+		summarizeBy: average
+		sourceColumn: relativeHumidity
+
+	column inDampRun
+		dataType: int64
+		formatString: #,0
+		lineageTag: 30000005-0000-4000-8000-000000000204
+		summarizeBy: sum
+		sourceColumn: inDampRun
+
+	column source
+		dataType: string
+		lineageTag: 30000005-0000-4000-8000-000000000205
+		summarizeBy: none
+		sourceColumn: source
+
+	partition HumidityReadings = m
+		mode: import
+		source =
+			let
+				Source = Json.Document(Web.Contents(ApiBaseUrl, [RelativePath = "/humidity"])),
+				#"Converted to Table" = Table.FromRecords(Source),
+				#"Changed Type" = Table.TransformColumnTypes(#"Converted to Table", {
+					{"locationId", type text},
+					{"startsAt", type text},
+					{"relativeHumidity", type number},
+					{"inDampRun", Int64.Type},
+					{"source", type text}
+				})
+			in
+				#"Changed Type"

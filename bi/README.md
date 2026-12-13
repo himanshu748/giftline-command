@@ -23,4 +23,10 @@ This folder contains a Power BI Desktop Project (`.pbip`) using the TMDL semanti
 
 ## Verification note
 
-All five live SCO BI endpoints, their JSON schemas, the PBIP/PBISM/PBIR JSON files, TMDL table/column/relationship definitions, and `report.json` visual bindings are verified by `python3 -m unittest discover -s verification -v` and `install.py` against real SCO CE `2026.1-1.7.3`. Interactive Power BI Desktop GUI rendering requires Windows and was not executed on this Linux test machine.
+Power BI Desktop 2.160.1233.0 x64 on Windows Server 2022 refreshed all five feeds using captured responses from SCO CE 2026.1-1.7.3 on Linux, served locally at the URLs above.
+
+- **Supplier Call List** — Selecting Golden Oven Bakery changed requested OTIF from 79.4% to 57.9%, committed OTIF from 52.6% to 49.3%, and open risk from $2.15M to $499.66K. Clearing the selection restored the totals.
+- **Swap Desk & Expiry Cliff** — The page showed eight proposals covering 2,587 baskets and a chart with four expiry buckets.
+- **Warehouse Humidity Watch** — Scroll horizontally to see the full forecast. The chart evaluates `Peak Humidity %` at each `startsAt` hour. The December 13 capture contained 156 hourly readings with 58 damp hours and a 96% peak. Live forecasts vary.
+
+Run `python3 -m unittest discover -s verification -v` to check model fields and report bindings, including the humidity chart's Y-axis measure.

@@ -255,14 +255,14 @@ Giftline implements InterSystems Community Opportunity [DPI-I-767 — Automatica
 - **Swap Desk & Expiry Cliff:** Swap Desk recipe proposals alongside FEFO inventory expiry buckets (`expired`, `within21Days`, `days22To45`, `healthy`).
 - **Warehouse Humidity Watch:** consecutive damp hours (`>= 80% RH`) and hourly forecast curve from `Giftline.Humidity.Reading`.
 
-See [`bi/README.md`](bi/README.md) for Power BI Desktop refresh steps. All five live SCO JSON feeds, PBIP/TMDL files, and `report.json` visual bindings are verified by `verification/test_bi_contract.py` and `install.py`; interactive Power BI Desktop GUI rendering requires Windows and was not executed on Linux.
+See [refresh steps and Windows results](bi/README.md) for the tested setup. Power BI Desktop refreshed all five feeds and rendered all three pages using responses captured from SCO on Linux and replayed locally on Windows.
 
 ## Bonus Table
 
 | Bonus Title | Proof | Added |
 | --- | --- | --- |
 | Build Your Own Dataset | [`data/basket-substitutions.csv`](data/basket-substitutions.csv) (10 alternate basket recipes in official `BOM.csv` layout loaded into `SC_Data.BOM` by `install.py`; verified 49 BOM rows in SCO) | + |
-| Business Intelligence Visualization | Power BI Desktop `.pbip` project [`bi/powerbi/GiftlineCommand.pbip`](bi/powerbi/GiftlineCommand.pbip) + [`bi/README.md`](bi/README.md) connected to live SCO `/api/bi/*` & `/giftline/bi/*` (`iris/Giftline/BI.cls`); schemas & visual bindings verified by `verification/test_bi_contract.py` (Power BI Desktop GUI render unverified on Linux) | + |
+| Business Intelligence Visualization | [Power BI project](bi/powerbi/GiftlineCommand.pbip) with five SCO feeds. [Windows Desktop checks](bi/README.md#verification-note) cover supplier filtering, swap proposals, inventory expiry and the hourly humidity forecast. | + |
 | Embedded Python | `iris/Giftline/SwapDesk.cls` (`Giftline.SwapDesk.Run()`, `[ Language = python ]`, `/giftline/swap-desk`), `iris/Giftline/BI.cls`, `iris/Giftline/AutoDocs.cls`, and `iris/Giftline/Humidity/Feed.cls` | + |
 | Docker Container Usage | [`docker-compose.yml`](docker-compose.yml) + one-command [`install.py`](install.py) launching `intersystems/supplychainorchestrator-community:2026.1-1.7.3` + control tower | + |
 | IPM Package Deployment | [Download Giftline Command 1.0.0](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz) · [Install and verify in SC](#ipm-package). Archive tested on fresh SCO CE. Public registry publication requires a separate Open Exchange submission. | + |

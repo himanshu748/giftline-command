@@ -7,12 +7,27 @@ Parameter FOLDER = "Giftline";
 
 Parameter DASHBOARD = "Sam Monday Morning";
 
+/// SCO ships /csp/sc with Analytics (DeepSee) switched off, which makes the user portal answer
+/// "Forbidden". Switch it on so the dashboard opens in the browser.
+ClassMethod EnableAnalytics(app As %String = "/csp/sc") As %Status
+{
+    New $Namespace
+    Set $Namespace="%SYS"
+    Set sc=##class(Security.Applications).Get(app,.props)
+    Quit:$$$ISERR(sc) sc
+    Quit:+$get(props("DeepSeeEnabled")) $$$OK
+    Kill props
+    Set props("DeepSeeEnabled")=1
+    Quit ##class(Security.Applications).Modify(app,.props)
+}
+
 ClassMethod Install() As %Status
 {
     Set sc=$$$OK
     Try {
+        $$$ThrowOnError(..EnableAnalytics())
         Set pivots=$ListBuild(
-            $ListBuild("Supplier on-time","GiftlineSupplierPerformance","SELECT {[Measures].[RequestedOnTimePct],[Measures].[CommittedOnTimePct],[Measures].[OpenRiskValue]} ON 0, ORDER([Supplier].[H1].[SupplierId].Members,[Measures].[RequestedOnTimePct],BASC) ON 1 FROM [GiftlineSupplierPerformance]"),
+            $ListBuild("Supplier on-time","GiftlineSupplierPerformance","SELECT {[Measures].[RequestedOnTimePct],[Measures].[CommittedOnTimePct]} ON 0, ORDER([Supplier].[H1].[SupplierId].Members,[Measures].[RequestedOnTimePct],BASC) ON 1 FROM [GiftlineSupplierPerformance]"),
             $ListBuild("Inventory by expiration status","ProductInventoryCube","SELECT [Measures].[totalQuantity] ON 0, [expirationStatus].Members ON 1 FROM [ProductInventoryCube]"),
             $ListBuild("Open orders vs committed ship date","SalesOrderCube","SELECT {[Measures].[%COUNT],[Measures].[totalOrderValue]} ON 0, [latestShipVsCommitted].Members ON 1 FROM [SalesOrderCube] %FILTER [orderStatus].&[Open]"),
             $ListBuild("Revenue by basket","SalesOrderLineCube","SELECT {[Measures].[lineValue],[Measures].[quantity]} ON 0, NON EMPTY ORDER([productCategory].[H1].[productName].Members,[Measures].[lineValue],BDESC) ON 1 FROM [SalesOrderLineCube]"),
@@ -26,7 +41,7 @@ ClassMethod Install() As %Status
             }
             Set pivot=##class(%DeepSee.Dashboard.Pivot).%New()
             Set pivot.folderName=..#FOLDER, pivot.name=$List(spec,1), pivot.cubeName=$List(spec,2)
-            Set pivot.mdx=$List(spec,3), pivot.manualMode=1, pivot.autoExecute=1, pivot.public=1
+            Set pivot.mdx=$List(spec,3), pivot.userMDX=$List(spec,3), pivot.manualMode=1, pivot.autoExecute=1, pivot.public=1
             $$$ThrowOnError(pivot.%Save())
         }
 

@@ -4,6 +4,8 @@
 
 ![Giftline Command dashboard](docs/dashboard.png)
 
+**Demo video (3:41, captions):** [docs/giftline-demo.mp4](docs/giftline-demo.mp4)
+
 ## Why this entry is different
 
 Most supply-chain dashboards stop at red/amber/green status. Giftline Command links five separate signals into one prioritized action queue:
@@ -224,7 +226,9 @@ The module holds the code. The CrunchCo data, cube build, Swap Desk run and dash
 - revenue by basket (`SalesOrderLineCube`)
 - outdoor humidity ahead: damp hours, peak and average humidity (`GiftlineWarehouseHumidity`)
 
-The installer checks that all four pivot queries run and the KPI returns rows. The dashboard was built and its queries checked on Dec 12, 2026; its layout in the browser hasn't been checked by screenshot yet.
+SCO ships the `/csp/sc` web app with Analytics switched off, so the installer switches it on; without that the user portal answers "Forbidden". The installer checks that the pivot queries run and the KPI returns rows. Screenshot taken from a fresh install on Dec 13, 2026:
+
+![Native SCO dashboard](docs/sco-dashboard.png)
 
 ## Bonus table
 
@@ -236,18 +240,21 @@ The installer checks that all four pivot queries run and the KPI returns rows. T
 | IPM (2) | `module.xml`, the `giftline-command` module, installed with `zpm "load"` by `install.py` |
 | Online demo (2) | not yet |
 | BI: Power BI or Tableau (3) | not used |
-| Video (3) | planned, script in `docs/demo-script.md` |
+| Video (3) | `docs/giftline-demo.mp4`, made with HyperFrames from real screens (source in `video/`) |
 | Articles, idea, bug report, survey | not yet |
 
 ## Repository layout
 
 ```text
 fetch_dataset.py            downloads the official contest CSVs into dataset/ (not committed)
-docs/dashboard.png          captured control-tower evidence
+docs/dashboard.png          control tower screenshot (Dec 13, 2026)
+docs/sco-dashboard.png      native SCO dashboard screenshot (Dec 13, 2026)
 module.xml                  IPM module definition (giftline-command)
 iris/Giftline/              ObjectScript fact, cube, REST, KPI and dashboard classes, plus the Embedded Python Swap Desk
 iris/kpi-definitions.json   SCO Business KPI definitions
 docs/demo-script.md         script for the under-5-minute demo video
+docs/giftline-demo.mp4      the demo video
+video/                      HyperFrames source for the demo video
 service/control_tower.py    correlation engine and small HTTP server
 service/humidity_alert.py   standalone humidity detector (offline tests); the live feed is iris/Giftline/Humidity
 service/supplier_scoring.py deterministic supplier receipt scoring

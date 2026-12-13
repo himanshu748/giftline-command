@@ -240,7 +240,7 @@ SCO ships the `/csp/sc` web app with Analytics switched off, so the installer sw
 | IPM (2) | `module.xml`, the `giftline-command` module, installed with `zpm "load"` by `install.py` |
 | Online demo (2) | not yet |
 | BI: Power BI or Tableau (3) | not used |
-| Video (3) | `docs/giftline-demo.mp4`, made with HyperFrames from real screens (source in `video/`) |
+| Video (3) | `docs/giftline-demo.mp4` is ready, made with HyperFrames from real screens (source in `video/`); not yet on YouTube |
 | Articles, idea, bug report, survey | not yet |
 
 ## Repository layout

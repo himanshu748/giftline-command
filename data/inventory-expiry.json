@@ -9,6 +9,7 @@
     "unit": "Each",
     "expirationDate": "2026-11-21",
     "daysToExpiry": -20,
+    "expiresAt": "2026-11-21 12:01:00",
     "expiryBucket": "expired"
   },
   {
@@ -21,6 +22,7 @@
     "unit": "Each",
     "expirationDate": "2026-11-24",
     "daysToExpiry": -17,
+    "expiresAt": "2026-11-24 14:57:00",
     "expiryBucket": "expired"
   },
   {
@@ -33,6 +35,7 @@
     "unit": "Each",
     "expirationDate": "2026-11-30",
     "daysToExpiry": -11,
+    "expiresAt": "2026-11-30 13:01:00",
     "expiryBucket": "expired"
   },
   {
@@ -45,6 +48,7 @@
     "unit": "Each",
     "expirationDate": "2026-11-30",
     "daysToExpiry": -11,
+    "expiresAt": "2026-11-30 15:31:00",
     "expiryBucket": "expired"
   },
   {
@@ -57,6 +61,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-02",
     "daysToExpiry": -9,
+    "expiresAt": "2026-12-02 08:58:00",
     "expiryBucket": "expired"
   },
   {
@@ -69,6 +74,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-02",
     "daysToExpiry": -9,
+    "expiresAt": "2026-12-02 10:35:00",
     "expiryBucket": "expired"
   },
   {
@@ -81,6 +87,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-09",
     "daysToExpiry": -2,
+    "expiresAt": "2026-12-09 06:03:00",
     "expiryBucket": "expired"
   },
   {
@@ -93,6 +100,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-09",
     "daysToExpiry": -2,
+    "expiresAt": "2026-12-09 08:20:00",
     "expiryBucket": "expired"
   },
   {
@@ -105,6 +113,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-12",
     "daysToExpiry": 1,
+    "expiresAt": "2026-12-12 12:47:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -117,6 +126,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-12",
     "daysToExpiry": 1,
+    "expiresAt": "2026-12-12 13:44:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -129,6 +139,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-14",
     "daysToExpiry": 3,
+    "expiresAt": "2026-12-14 11:15:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -141,6 +152,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-14",
     "daysToExpiry": 3,
+    "expiresAt": "2026-12-14 11:53:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -153,6 +165,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-14",
     "daysToExpiry": 3,
+    "expiresAt": "2026-12-14 12:06:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -165,6 +178,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-14",
     "daysToExpiry": 3,
+    "expiresAt": "2026-12-14 15:40:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -177,6 +191,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-15",
     "daysToExpiry": 4,
+    "expiresAt": "2026-12-15 06:41:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -189,6 +204,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-15",
     "daysToExpiry": 4,
+    "expiresAt": "2026-12-15 08:54:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -201,6 +217,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-15",
     "daysToExpiry": 4,
+    "expiresAt": "2026-12-15 10:12:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -213,6 +230,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-15",
     "daysToExpiry": 4,
+    "expiresAt": "2026-12-15 12:10:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -225,6 +243,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-15",
     "daysToExpiry": 4,
+    "expiresAt": "2026-12-15 12:27:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -237,6 +256,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-16",
     "daysToExpiry": 5,
+    "expiresAt": "2026-12-16 17:11:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -249,6 +269,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-17",
     "daysToExpiry": 6,
+    "expiresAt": "2026-12-17 08:00:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -261,6 +282,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-17",
     "daysToExpiry": 6,
+    "expiresAt": "2026-12-17 14:22:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -273,6 +295,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-17",
     "daysToExpiry": 6,
+    "expiresAt": "2026-12-17 18:20:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -285,6 +308,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-18",
     "daysToExpiry": 7,
+    "expiresAt": "2026-12-18 08:54:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -297,6 +321,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-18",
     "daysToExpiry": 7,
+    "expiresAt": "2026-12-18 18:35:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -309,6 +334,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-19",
     "daysToExpiry": 8,
+    "expiresAt": "2026-12-19 07:23:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -321,6 +347,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-19",
     "daysToExpiry": 8,
+    "expiresAt": "2026-12-19 14:02:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -333,6 +360,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-19",
     "daysToExpiry": 8,
+    "expiresAt": "2026-12-19 15:05:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -345,6 +373,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-19",
     "daysToExpiry": 8,
+    "expiresAt": "2026-12-19 16:04:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -357,6 +386,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-19",
     "daysToExpiry": 8,
+    "expiresAt": "2026-12-19 18:23:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -369,6 +399,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-20",
     "daysToExpiry": 9,
+    "expiresAt": "2026-12-20 06:19:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -381,6 +412,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-20",
     "daysToExpiry": 9,
+    "expiresAt": "2026-12-20 06:34:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -393,6 +425,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-20",
     "daysToExpiry": 9,
+    "expiresAt": "2026-12-20 11:49:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -405,6 +438,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-20",
     "daysToExpiry": 9,
+    "expiresAt": "2026-12-20 14:00:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -417,6 +451,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-20",
     "daysToExpiry": 9,
+    "expiresAt": "2026-12-20 14:32:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -429,6 +464,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-20",
     "daysToExpiry": 9,
+    "expiresAt": "2026-12-20 14:51:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -441,6 +477,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-20",
     "daysToExpiry": 9,
+    "expiresAt": "2026-12-20 15:52:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -453,6 +490,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-21",
     "daysToExpiry": 10,
+    "expiresAt": "2026-12-21 10:12:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -465,6 +503,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-21",
     "daysToExpiry": 10,
+    "expiresAt": "2026-12-21 10:40:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -477,6 +516,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-21",
     "daysToExpiry": 10,
+    "expiresAt": "2026-12-21 11:56:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -489,6 +529,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-23",
     "daysToExpiry": 12,
+    "expiresAt": "2026-12-23 08:51:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -501,6 +542,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-23",
     "daysToExpiry": 12,
+    "expiresAt": "2026-12-23 18:48:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -513,6 +555,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-24",
     "daysToExpiry": 13,
+    "expiresAt": "2026-12-24 06:56:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -525,6 +568,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-24",
     "daysToExpiry": 13,
+    "expiresAt": "2026-12-24 10:00:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -537,6 +581,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-24",
     "daysToExpiry": 13,
+    "expiresAt": "2026-12-24 10:38:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -549,6 +594,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-24",
     "daysToExpiry": 13,
+    "expiresAt": "2026-12-24 13:53:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -561,6 +607,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-24",
     "daysToExpiry": 13,
+    "expiresAt": "2026-12-24 15:30:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -573,6 +620,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-25",
     "daysToExpiry": 14,
+    "expiresAt": "2026-12-25 09:05:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -585,6 +633,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-25",
     "daysToExpiry": 14,
+    "expiresAt": "2026-12-25 13:02:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -597,6 +646,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-26",
     "daysToExpiry": 15,
+    "expiresAt": "2026-12-26 17:35:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -609,6 +659,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-27",
     "daysToExpiry": 16,
+    "expiresAt": "2026-12-27 07:49:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -621,6 +672,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-27",
     "daysToExpiry": 16,
+    "expiresAt": "2026-12-27 08:14:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -633,6 +685,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-28",
     "daysToExpiry": 17,
+    "expiresAt": "2026-12-28 08:30:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -645,6 +698,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-28",
     "daysToExpiry": 17,
+    "expiresAt": "2026-12-28 18:02:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -657,6 +711,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-29",
     "daysToExpiry": 18,
+    "expiresAt": "2026-12-29 07:55:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -669,6 +724,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-29",
     "daysToExpiry": 18,
+    "expiresAt": "2026-12-29 13:06:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -681,6 +737,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-30",
     "daysToExpiry": 19,
+    "expiresAt": "2026-12-30 06:30:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -693,6 +750,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-30",
     "daysToExpiry": 19,
+    "expiresAt": "2026-12-30 11:31:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -705,6 +763,7 @@
     "unit": "Each",
     "expirationDate": "2026-12-30",
     "daysToExpiry": 19,
+    "expiresAt": "2026-12-30 11:44:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -717,6 +776,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-01",
     "daysToExpiry": 21,
+    "expiresAt": "2027-01-01 08:47:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -729,6 +789,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-01",
     "daysToExpiry": 21,
+    "expiresAt": "2027-01-01 11:05:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -741,6 +802,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-01",
     "daysToExpiry": 21,
+    "expiresAt": "2027-01-01 13:11:00",
     "expiryBucket": "within21Days"
   },
   {
@@ -753,6 +815,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-02",
     "daysToExpiry": 22,
+    "expiresAt": "2027-01-02 16:48:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -765,6 +828,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-03",
     "daysToExpiry": 23,
+    "expiresAt": "2027-01-03 11:24:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -777,6 +841,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-04",
     "daysToExpiry": 24,
+    "expiresAt": "2027-01-04 16:46:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -789,6 +854,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-05",
     "daysToExpiry": 25,
+    "expiresAt": "2027-01-05 09:44:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -801,6 +867,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-06",
     "daysToExpiry": 26,
+    "expiresAt": "2027-01-06 09:51:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -813,6 +880,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-09",
     "daysToExpiry": 29,
+    "expiresAt": "2027-01-09 08:13:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -825,6 +893,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-09",
     "daysToExpiry": 29,
+    "expiresAt": "2027-01-09 12:26:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -837,6 +906,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-09",
     "daysToExpiry": 29,
+    "expiresAt": "2027-01-09 13:24:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -849,6 +919,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-10",
     "daysToExpiry": 30,
+    "expiresAt": "2027-01-10 12:46:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -861,6 +932,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-10",
     "daysToExpiry": 30,
+    "expiresAt": "2027-01-10 12:48:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -873,6 +945,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-11",
     "daysToExpiry": 31,
+    "expiresAt": "2027-01-11 09:28:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -885,6 +958,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-11",
     "daysToExpiry": 31,
+    "expiresAt": "2027-01-11 09:31:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -897,6 +971,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-11",
     "daysToExpiry": 31,
+    "expiresAt": "2027-01-11 11:01:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -909,6 +984,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-11",
     "daysToExpiry": 31,
+    "expiresAt": "2027-01-11 13:30:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -921,6 +997,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-11",
     "daysToExpiry": 31,
+    "expiresAt": "2027-01-11 13:32:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -933,6 +1010,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-11",
     "daysToExpiry": 31,
+    "expiresAt": "2027-01-11 14:26:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -945,6 +1023,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-11",
     "daysToExpiry": 31,
+    "expiresAt": "2027-01-11 16:17:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -957,6 +1036,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-12",
     "daysToExpiry": 32,
+    "expiresAt": "2027-01-12 15:57:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -969,6 +1049,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-14",
     "daysToExpiry": 34,
+    "expiresAt": "2027-01-14 06:45:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -981,6 +1062,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-14",
     "daysToExpiry": 34,
+    "expiresAt": "2027-01-14 07:28:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -993,6 +1075,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-14",
     "daysToExpiry": 34,
+    "expiresAt": "2027-01-14 13:52:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1005,6 +1088,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-14",
     "daysToExpiry": 34,
+    "expiresAt": "2027-01-14 14:57:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1017,6 +1101,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-15",
     "daysToExpiry": 35,
+    "expiresAt": "2027-01-15 13:34:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1029,6 +1114,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-16",
     "daysToExpiry": 36,
+    "expiresAt": "2027-01-16 17:30:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1041,6 +1127,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-17",
     "daysToExpiry": 37,
+    "expiresAt": "2027-01-17 06:27:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1053,6 +1140,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-18",
     "daysToExpiry": 38,
+    "expiresAt": "2027-01-18 09:05:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1065,6 +1153,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-18",
     "daysToExpiry": 38,
+    "expiresAt": "2027-01-18 14:17:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1077,6 +1166,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-19",
     "daysToExpiry": 39,
+    "expiresAt": "2027-01-19 07:58:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1089,6 +1179,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-19",
     "daysToExpiry": 39,
+    "expiresAt": "2027-01-19 12:59:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1101,6 +1192,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-19",
     "daysToExpiry": 39,
+    "expiresAt": "2027-01-19 14:05:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1113,6 +1205,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-21",
     "daysToExpiry": 41,
+    "expiresAt": "2027-01-21 07:44:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1125,6 +1218,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-23",
     "daysToExpiry": 43,
+    "expiresAt": "2027-01-23 12:17:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1137,6 +1231,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-23",
     "daysToExpiry": 43,
+    "expiresAt": "2027-01-23 14:27:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1149,6 +1244,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-24",
     "daysToExpiry": 44,
+    "expiresAt": "2027-01-24 06:35:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1161,6 +1257,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-24",
     "daysToExpiry": 44,
+    "expiresAt": "2027-01-24 08:46:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1173,6 +1270,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-24",
     "daysToExpiry": 44,
+    "expiresAt": "2027-01-24 11:05:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1185,6 +1283,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-24",
     "daysToExpiry": 44,
+    "expiresAt": "2027-01-24 13:49:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1197,6 +1296,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-25",
     "daysToExpiry": 45,
+    "expiresAt": "2027-01-25 06:13:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1209,6 +1309,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-25",
     "daysToExpiry": 45,
+    "expiresAt": "2027-01-25 15:42:00",
     "expiryBucket": "days22To45"
   },
   {
@@ -1221,6 +1322,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-26",
     "daysToExpiry": 46,
+    "expiresAt": "2027-01-26 14:40:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1233,6 +1335,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-27",
     "daysToExpiry": 47,
+    "expiresAt": "2027-01-27 09:15:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1245,6 +1348,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-27",
     "daysToExpiry": 47,
+    "expiresAt": "2027-01-27 09:56:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1257,6 +1361,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-27",
     "daysToExpiry": 47,
+    "expiresAt": "2027-01-27 12:29:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1269,6 +1374,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-27",
     "daysToExpiry": 47,
+    "expiresAt": "2027-01-27 13:15:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1281,6 +1387,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-28",
     "daysToExpiry": 48,
+    "expiresAt": "2027-01-28 13:03:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1293,6 +1400,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-29",
     "daysToExpiry": 49,
+    "expiresAt": "2027-01-29 09:14:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1305,6 +1413,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-29",
     "daysToExpiry": 49,
+    "expiresAt": "2027-01-29 15:11:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1317,6 +1426,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-29",
     "daysToExpiry": 49,
+    "expiresAt": "2027-01-29 15:42:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1329,6 +1439,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-30",
     "daysToExpiry": 50,
+    "expiresAt": "2027-01-30 12:48:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1341,6 +1452,7 @@
     "unit": "Each",
     "expirationDate": "2027-01-31",
     "daysToExpiry": 51,
+    "expiresAt": "2027-01-31 11:19:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1353,6 +1465,7 @@
     "unit": "Each",
     "expirationDate": "2028-01-14",
     "daysToExpiry": 399,
+    "expiresAt": "2028-01-14 14:42:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1365,6 +1478,7 @@
     "unit": "Each",
     "expirationDate": "2028-02-10",
     "daysToExpiry": 426,
+    "expiresAt": "2028-02-10 17:56:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1377,6 +1491,7 @@
     "unit": "Each",
     "expirationDate": "2028-04-13",
     "daysToExpiry": 489,
+    "expiresAt": "2028-04-13 13:05:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1389,6 +1504,7 @@
     "unit": "Each",
     "expirationDate": "2028-05-14",
     "daysToExpiry": 520,
+    "expiresAt": "2028-05-14 18:46:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1401,6 +1517,7 @@
     "unit": "Each",
     "expirationDate": "2028-10-07",
     "daysToExpiry": 666,
+    "expiresAt": "2028-10-07 11:52:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1413,6 +1530,7 @@
     "unit": "Each",
     "expirationDate": "2028-11-06",
     "daysToExpiry": 696,
+    "expiresAt": "2028-11-06 13:16:00",
     "expiryBucket": "healthy"
   },
   {
@@ -1425,6 +1543,7 @@
     "unit": "Each",
     "expirationDate": "2028-12-05",
     "daysToExpiry": 725,
+    "expiresAt": "2028-12-05 11:13:00",
     "expiryBucket": "healthy"
   }
 ]

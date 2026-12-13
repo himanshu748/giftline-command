@@ -1,7 +1,7 @@
 let SNAPSHOT_LOTS = [];
 async function ensureLots() {
   if (!SNAPSHOT_LOTS.length) {
-    const r = await fetch("./data/inventory-expiry.json");
+    const r = await fetch("./data/inventory-expiry.json?timestamps=1");
     SNAPSHOT_LOTS = await r.json();
   }
   return SNAPSHOT_LOTS;
@@ -13,11 +13,11 @@ function evalFefo(lots, sku, loc, asOf, minDays) {
   const cutoff = new Date(ref.getTime() + (md + 1) * 86400000).toISOString().slice(0, 10);
   const eligible = lots
     .filter(l => l.productId === sku && l.locationId === loc && l.quantity > 0 && l.expirationDate >= cutoff)
-    .sort((a, b) => a.expirationDate.localeCompare(b.expirationDate) || a.lotId.localeCompare(b.lotId));
+    .sort((a, b) => a.expiresAt.localeCompare(b.expiresAt) || a.lotId.localeCompare(b.lotId));
   if (!eligible.length) return {error: "no_eligible_lot", message: "No in-stock lot remains sellable beyond the requested window"};
   const hit = eligible[0];
   return {
-    sku, location: loc, asOf, lotId: hit.lotId, expiresAt: hit.expirationDate + " 00:00:00",
+    sku, location: loc, asOf, lotId: hit.lotId, expiresAt: hit.expiresAt,
     quantity: hit.quantity, unit: hit.unit, minDays: md,
     rule: `FEFO: positive stock, unexpired, and sellable beyond asOf + ${md} days`,
     mode: "read-only SCO snapshot replay"

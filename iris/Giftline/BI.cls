@@ -125,6 +125,7 @@ ClassMethod InventoryExpiry(asOf As %String = "2026-12-11") As %String [ Languag
         sku = str(r[2] or "")
         name, cat = products.get(sku, (sku, ""))
         rows.append({
+            "snapshotDate": asOf,
             "lotId": str(r[0] or ""),
             "locationId": str(r[1] or ""),
             "productId": sku,

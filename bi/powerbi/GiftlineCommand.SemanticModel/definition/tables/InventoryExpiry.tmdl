@@ -9,6 +9,12 @@ table InventoryExpiry
 		formatString: #,0
 		lineageTag: 30000004-0000-4000-8000-000000000102
 
+	column snapshotDate
+		dataType: string
+		lineageTag: 30000004-0000-4000-8000-000000000200
+		summarizeBy: none
+		sourceColumn: snapshotDate
+
 	column lotId
 		dataType: string
 		lineageTag: 30000004-0000-4000-8000-000000000201
@@ -75,9 +81,10 @@ table InventoryExpiry
 		mode: import
 		source =
 			let
-				Source = Json.Document(Web.Contents(ApiBaseUrl, [RelativePath = "/inventory-expiry", Query = [asOf = "2026-12-11"]])),
-				#"Converted to Table" = Table.FromRecords(Source),
+				Source = Json.Document(Web.Contents(ApiBaseUrl, [RelativePath = "/inventory-expiry", Query = [asOf = SnapshotAsOf]])),
+				#"Converted to Table" = Table.FromRecords(Source, {"snapshotDate", "lotId", "locationId", "productId", "productName", "category", "quantity", "unit", "expirationDate", "daysToExpiry", "expiryBucket"}, MissingField.UseNull),
 				#"Changed Type" = Table.TransformColumnTypes(#"Converted to Table", {
+					{"snapshotDate", type text},
 					{"lotId", type text},
 					{"locationId", type text},
 					{"productId", type text},

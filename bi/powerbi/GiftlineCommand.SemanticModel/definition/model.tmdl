@@ -13,3 +13,4 @@ ref table InventoryExpiry
 ref table HumidityReadings
 
 ref expression ApiBaseUrl
+ref expression SnapshotAsOf

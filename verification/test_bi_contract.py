@@ -29,7 +29,7 @@ EXPECTED_TABLES = {
         "baskets", "revenue", "cliffUnitsUsed", "firstShip", "lots",
     },
     "InventoryExpiry": {
-        "lotId", "locationId", "productId", "productName", "category",
+        "snapshotDate", "lotId", "locationId", "productId", "productName", "category",
         "quantity", "unit", "expirationDate", "daysToExpiry", "expiryBucket",
     },
     "HumidityReadings": {

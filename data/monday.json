@@ -1,0 +1,1301 @@
+{
+  "generatedAt": "2026-12-13T10:08:52.232317+00:00",
+  "scenarioAsOf": "2026-12-11",
+  "headline": {
+    "openRevenue": 41361.88,
+    "openOrders": 400,
+    "componentShortages": 3,
+    "softUnitsAtHumidityRisk": 94555.0,
+    "supplierRiskValue": 2151392.5,
+    "criticalUnits": 69660.0
+  },
+  "actions": [
+    {
+      "type": "PROTECT",
+      "priority": 98,
+      "title": "Cover and move soft goods before the humid window",
+      "impact": "94,555 soft-good units exposed",
+      "owner": "Warehouse floor lead",
+      "evidence": [
+        "SCO issue GL-HUM-LOC-WARE-001-20261213T1100Z",
+        "Peak outdoor RH 96%",
+        "Butter Sugar Cookies (12 ct) (28,294), Milk Chocolate Truffles (12 ct) (17,688), Cranberry Granola Bars (6 ct) (12,972)"
+      ],
+      "nextStep": "Move cookies, candy and chocolate away from drafty doors; cover remaining pallets before the first high-humidity hour."
+    },
+    {
+      "type": "SWAP",
+      "priority": 94,
+      "title": "Approve the Chocolate Deluxe Basket swap: Milk Chocolate Truffles (12 ct) for Dark Chocolate Santas",
+      "impact": "$90,845 of forecast basket revenue packable instead of stuck; 8,036 fewer units aging out",
+      "owner": "Sam (recipe change) and packing lead",
+      "evidence": [
+        "8 swap recipes from SC_Data.BOM alternates",
+        "First swapped pack 2026-12-11, 1,105 baskets",
+        "Every swapped lot stays sellable 21 days past its ship date"
+      ],
+      "nextStep": "Tell the stores about the substitute item, then print the swap pick list for the first pack date."
+    },
+    {
+      "type": "UNBLOCK",
+      "priority": 90,
+      "title": "Unblock Candy Canes (12 ct) for open gift-basket orders",
+      "impact": "$29,579 revenue exposure; 467 units short",
+      "owner": "Procurement planner",
+      "evidence": [
+        "Fill rate 13.0%",
+        "249 open sales orders need this component"
+      ],
+      "nextStep": "Expedite the earliest inbound receipt, then reallocate usable FEFO stock to the oldest due orders."
+    },
+    {
+      "type": "UNBLOCK",
+      "priority": 90,
+      "title": "Unblock Gingerbread Cookies (10 ct) for open gift-basket orders",
+      "impact": "$29,194 revenue exposure; 291 units short",
+      "owner": "Procurement planner",
+      "evidence": [
+        "Fill rate 44.5%",
+        "268 open sales orders need this component"
+      ],
+      "nextStep": "Expedite the earliest inbound receipt, then reallocate usable FEFO stock to the oldest due orders."
+    },
+    {
+      "type": "EXPEDITE",
+      "priority": 82,
+      "title": "Get a shipment commitment from Golden Oven Bakery",
+      "impact": "320 units of Gingerbread House Kit have no registered inbound movement",
+      "owner": "Supplier manager",
+      "evidence": [
+        "PO 2eccc48b\u2026",
+        "Supplier requested-date on-time rate 57.9%",
+        "Due 2026-12-26"
+      ],
+      "nextStep": "Request a firm ship date and carrier booking today; do not wait for the promise date to become another late receipt."
+    },
+    {
+      "type": "PICK",
+      "priority": 74,
+      "title": "Force FEFO rotation for Butter Sugar Cookies (12 ct)",
+      "impact": "18,894 units expired or inside the 21-day no-ship window",
+      "owner": "Shift supervisor",
+      "evidence": [
+        "Expired 0; critical 18,894",
+        "Native /next-lot API enforces the same three-week rule"
+      ],
+      "nextStep": "Print replacement pick labels and audit any pallet already staged for packing."
+    },
+    {
+      "type": "PICK",
+      "priority": 74,
+      "title": "Force FEFO rotation for Cranberry Granola Bars (6 ct)",
+      "impact": "11,012 units expired or inside the 21-day no-ship window",
+      "owner": "Shift supervisor",
+      "evidence": [
+        "Expired 270; critical 10,742",
+        "Native /next-lot API enforces the same three-week rule"
+      ],
+      "nextStep": "Print replacement pick labels and audit any pallet already staged for packing."
+    },
+    {
+      "type": "REVIEW",
+      "priority": 68,
+      "title": "Review Prairie Crunch Snacks before placing next week's orders",
+      "impact": "55.8% requested-date on-time across 199 due orders",
+      "owner": "Category manager",
+      "evidence": [
+        "$404,712 purchase value still at risk",
+        "85 late and 3 incomplete requested orders"
+      ],
+      "nextStep": "Split safety-critical components to a more reliable supplier or increase coverage for the final holiday week."
+    }
+  ],
+  "suppliers": [
+    {
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "orders": 259,
+      "requestedDue": 221,
+      "requestedOnTime": 128,
+      "requestedOnTimePercent": 57.9,
+      "committedDue": 223,
+      "committedOnTime": 110,
+      "committedOnTimePercent": 49.3,
+      "openRiskValue": 499660.0,
+      "lateOrders": 87,
+      "incompleteOrders": 6
+    },
+    {
+      "supplierId": "SUP-0005",
+      "supplierName": "Prairie Crunch Snacks",
+      "orders": 229,
+      "requestedDue": 199,
+      "requestedOnTime": 111,
+      "requestedOnTimePercent": 55.8,
+      "committedDue": 202,
+      "committedOnTime": 103,
+      "committedOnTimePercent": 51.0,
+      "openRiskValue": 404712.5,
+      "lateOrders": 85,
+      "incompleteOrders": 3
+    },
+    {
+      "supplierId": "SUP-0001",
+      "supplierName": "North Pole Confections",
+      "orders": 271,
+      "requestedDue": 237,
+      "requestedOnTime": 219,
+      "requestedOnTimePercent": 92.4,
+      "committedDue": 239,
+      "committedOnTime": 120,
+      "committedOnTimePercent": 50.2,
+      "openRiskValue": 356585.0,
+      "lateOrders": 14,
+      "incompleteOrders": 4
+    },
+    {
+      "supplierId": "SUP-0003",
+      "supplierName": "Cocoa Ridge Chocolatiers",
+      "orders": 260,
+      "requestedDue": 209,
+      "requestedOnTime": 178,
+      "requestedOnTimePercent": 85.2,
+      "committedDue": 213,
+      "committedOnTime": 122,
+      "committedOnTimePercent": 57.3,
+      "openRiskValue": 319610.0,
+      "lateOrders": 23,
+      "incompleteOrders": 8
+    },
+    {
+      "supplierId": "SUP-0006",
+      "supplierName": "Ribbon & Box Packaging",
+      "orders": 246,
+      "requestedDue": 206,
+      "requestedOnTime": 197,
+      "requestedOnTimePercent": 95.6,
+      "committedDue": 205,
+      "committedOnTime": 111,
+      "committedOnTimePercent": 54.1,
+      "openRiskValue": 287202.5,
+      "lateOrders": 6,
+      "incompleteOrders": 3
+    },
+    {
+      "supplierId": "SUP-0004",
+      "supplierName": "Harvest Hollow Nut Co.",
+      "orders": 245,
+      "requestedDue": 195,
+      "requestedOnTime": 173,
+      "requestedOnTimePercent": 88.7,
+      "committedDue": 195,
+      "committedOnTime": 106,
+      "committedOnTimePercent": 54.4,
+      "openRiskValue": 283622.5,
+      "lateOrders": 14,
+      "incompleteOrders": 8
+    }
+  ],
+  "expiry": {
+    "buckets": {
+      "expired": 5091.0,
+      "within21Days": 64569.0,
+      "days22To45": 41941.0,
+      "healthy": 11182.0
+    },
+    "products": [
+      {
+        "sku": "PART003",
+        "name": "Butter Sugar Cookies (12 ct)",
+        "category": "Cookies",
+        "expired": 0.0,
+        "within21Days": 18894.0,
+        "days22To45": 9400.0,
+        "healthy": 0.0,
+        "total": 28294.0
+      },
+      {
+        "sku": "PART014",
+        "name": "Cranberry Granola Bars (6 ct)",
+        "category": "Snacks",
+        "expired": 270.0,
+        "within21Days": 10742.0,
+        "days22To45": 0.0,
+        "healthy": 1960.0,
+        "total": 12972.0
+      },
+      {
+        "sku": "PART007",
+        "name": "Milk Chocolate Truffles (12 ct)",
+        "category": "Chocolate",
+        "expired": 340.0,
+        "within21Days": 5780.0,
+        "days22To45": 8578.0,
+        "healthy": 2990.0,
+        "total": 17688.0
+      },
+      {
+        "sku": "PART013",
+        "name": "Caramel Popcorn Tin",
+        "category": "Snacks",
+        "expired": 1815.0,
+        "within21Days": 2420.0,
+        "days22To45": 1270.0,
+        "healthy": 770.0,
+        "total": 6275.0
+      },
+      {
+        "sku": "PART016",
+        "name": "Gift Basket & Wrap Set",
+        "category": "Packaging",
+        "expired": 1766.0,
+        "within21Days": 2290.0,
+        "days22To45": 1280.0,
+        "healthy": 1010.0,
+        "total": 6346.0
+      },
+      {
+        "sku": "PART015",
+        "name": "Chocolate Covered Pretzels (8 oz)",
+        "category": "Snacks",
+        "expired": 230.0,
+        "within21Days": 3810.0,
+        "days22To45": 7749.0,
+        "healthy": 810.0,
+        "total": 12599.0
+      },
+      {
+        "sku": "PART002",
+        "name": "Peppermint Bark (8 oz)",
+        "category": "Candy",
+        "expired": 0.0,
+        "within21Days": 3889.0,
+        "days22To45": 2440.0,
+        "healthy": 1530.0,
+        "total": 7859.0
+      },
+      {
+        "sku": "PART012",
+        "name": "Mixed Holiday Nuts (16 oz)",
+        "category": "Nuts",
+        "expired": 0.0,
+        "within21Days": 3850.0,
+        "days22To45": 3947.0,
+        "healthy": 0.0,
+        "total": 7797.0
+      },
+      {
+        "sku": "PART009",
+        "name": "Hot Cocoa Mix (6 pk)",
+        "category": "Beverage",
+        "expired": 0.0,
+        "within21Days": 3760.0,
+        "days22To45": 300.0,
+        "healthy": 1462.0,
+        "total": 5522.0
+      },
+      {
+        "sku": "PART006",
+        "name": "Shortbread Tin",
+        "category": "Cookies",
+        "expired": 0.0,
+        "within21Days": 2849.0,
+        "days22To45": 2190.0,
+        "healthy": 480.0,
+        "total": 5519.0
+      },
+      {
+        "sku": "PART010",
+        "name": "Roasted Cinnamon Almonds (8 oz)",
+        "category": "Nuts",
+        "expired": 0.0,
+        "within21Days": 2700.0,
+        "days22To45": 2934.0,
+        "healthy": 0.0,
+        "total": 5634.0
+      },
+      {
+        "sku": "PART011",
+        "name": "Honey Roasted Cashews (8 oz)",
+        "category": "Nuts",
+        "expired": 0.0,
+        "within21Days": 2069.0,
+        "days22To45": 860.0,
+        "healthy": 0.0,
+        "total": 2929.0
+      }
+    ],
+    "lots": [
+      {
+        "lotId": "364c0237-587f-47e1-821e-b92595de7cc7",
+        "sku": "PART015",
+        "name": "Chocolate Covered Pretzels (8 oz)",
+        "quantity": 230.0,
+        "expiresAt": "2026-11-21",
+        "daysToExpiry": -20
+      },
+      {
+        "lotId": "66e22b76-1e59-46c1-be83-8b60328491aa",
+        "sku": "PART007",
+        "name": "Milk Chocolate Truffles (12 ct)",
+        "quantity": 340.0,
+        "expiresAt": "2026-11-24",
+        "daysToExpiry": -17
+      },
+      {
+        "lotId": "dfed08d5-0030-47df-8786-98d6baad9e6b",
+        "sku": "PART004",
+        "name": "Gingerbread Cookies (10 ct)",
+        "quantity": 320.0,
+        "expiresAt": "2026-11-30",
+        "daysToExpiry": -11
+      },
+      {
+        "lotId": "e8df585d-7a65-4cfa-8c0c-ad79a49d7bdd",
+        "sku": "PART016",
+        "name": "Gift Basket & Wrap Set",
+        "quantity": 1766.0,
+        "expiresAt": "2026-11-30",
+        "daysToExpiry": -11
+      },
+      {
+        "lotId": "43f3edb1-4122-441e-9223-88f96cc8233c",
+        "sku": "PART013",
+        "name": "Caramel Popcorn Tin",
+        "quantity": 1725.0,
+        "expiresAt": "2026-12-02",
+        "daysToExpiry": -9
+      },
+      {
+        "lotId": "e4194691-d29f-4462-af47-aee8c0bc1c63",
+        "sku": "PART013",
+        "name": "Caramel Popcorn Tin",
+        "quantity": 90.0,
+        "expiresAt": "2026-12-02",
+        "daysToExpiry": -9
+      },
+      {
+        "lotId": "58cc1392-b482-4d1d-bb7c-0c4394c3bc79",
+        "sku": "PART008",
+        "name": "Dark Chocolate Santas",
+        "quantity": 350.0,
+        "expiresAt": "2026-12-09",
+        "daysToExpiry": -2
+      },
+      {
+        "lotId": "eddf1318-de95-4631-a79d-f3bf867212cc",
+        "sku": "PART014",
+        "name": "Cranberry Granola Bars (6 ct)",
+        "quantity": 270.0,
+        "expiresAt": "2026-12-09",
+        "daysToExpiry": -2
+      },
+      {
+        "lotId": "a57fa712-6efe-44ee-8478-ef4e90124053",
+        "sku": "PART010",
+        "name": "Roasted Cinnamon Almonds (8 oz)",
+        "quantity": 410.0,
+        "expiresAt": "2026-12-12",
+        "daysToExpiry": 1
+      },
+      {
+        "lotId": "553bfb64-4eef-457f-b389-9452a6f42a8e",
+        "sku": "PART014",
+        "name": "Cranberry Granola Bars (6 ct)",
+        "quantity": 2190.0,
+        "expiresAt": "2026-12-12",
+        "daysToExpiry": 1
+      },
+      {
+        "lotId": "d9abe5f0-6cc5-4c2d-afac-3991f6893ea7",
+        "sku": "PART003",
+        "name": "Butter Sugar Cookies (12 ct)",
+        "quantity": 1690.0,
+        "expiresAt": "2026-12-14",
+        "daysToExpiry": 3
+      },
+      {
+        "lotId": "4bea335e-fbc7-4961-906f-ada1b31ca591",
+        "sku": "PART009",
+        "name": "Hot Cocoa Mix (6 pk)",
+        "quantity": 710.0,
+        "expiresAt": "2026-12-14",
+        "daysToExpiry": 3
+      },
+      {
+        "lotId": "04eed56e-0e33-4aa9-bd47-4cc52f112c60",
+        "sku": "PART011",
+        "name": "Honey Roasted Cashews (8 oz)",
+        "quantity": 240.0,
+        "expiresAt": "2026-12-14",
+        "daysToExpiry": 3
+      },
+      {
+        "lotId": "e551ded5-971f-4a5c-be07-88eefe988740",
+        "sku": "PART014",
+        "name": "Cranberry Granola Bars (6 ct)",
+        "quantity": 3152.0,
+        "expiresAt": "2026-12-14",
+        "daysToExpiry": 3
+      },
+      {
+        "lotId": "b271d9a8-01cf-4d66-9bd3-0adbbcc15ae0",
+        "sku": "PART002",
+        "name": "Peppermint Bark (8 oz)",
+        "quantity": 2239.0,
+        "expiresAt": "2026-12-15",
+        "daysToExpiry": 4
+      },
+      {
+        "lotId": "79a7fc07-8c2b-4077-966e-62aa595adb0b",
+        "sku": "PART004",
+        "name": "Gingerbread Cookies (10 ct)",
+        "quantity": 30.0,
+        "expiresAt": "2026-12-15",
+        "daysToExpiry": 4
+      },
+      {
+        "lotId": "5cc8336b-c63e-4ee7-a835-402494662d5b",
+        "sku": "PART009",
+        "name": "Hot Cocoa Mix (6 pk)",
+        "quantity": 730.0,
+        "expiresAt": "2026-12-15",
+        "daysToExpiry": 4
+      },
+      {
+        "lotId": "0f9327e6-0253-4692-9dc5-ce1d6618a2ff",
+        "sku": "PART013",
+        "name": "Caramel Popcorn Tin",
+        "quantity": 610.0,
+        "expiresAt": "2026-12-15",
+        "daysToExpiry": 4
+      },
+      {
+        "lotId": "0e501ed1-9ac9-4071-8f08-b0a4ff1d3bde",
+        "sku": "PART016",
+        "name": "Gift Basket & Wrap Set",
+        "quantity": 1190.0,
+        "expiresAt": "2026-12-15",
+        "daysToExpiry": 4
+      },
+      {
+        "lotId": "b4c03ccd-0a2f-438b-a705-6af6affe96d9",
+        "sku": "PART003",
+        "name": "Butter Sugar Cookies (12 ct)",
+        "quantity": 3570.0,
+        "expiresAt": "2026-12-16",
+        "daysToExpiry": 5
+      }
+    ]
+  },
+  "demand": {
+    "openOrders": 400,
+    "openRevenue": 41361.88,
+    "shortages": [
+      {
+        "sku": "PART001",
+        "name": "Candy Canes (12 ct)",
+        "requiredUnits": 537.0,
+        "usableUnits": 70.0,
+        "shortUnits": 467.0,
+        "fillRatePercent": 13.0,
+        "revenueAtStake": 29579.32,
+        "affectedOrders": 249
+      },
+      {
+        "sku": "PART004",
+        "name": "Gingerbread Cookies (10 ct)",
+        "requiredUnits": 524.0,
+        "usableUnits": 233.0,
+        "shortUnits": 291.0,
+        "fillRatePercent": 44.5,
+        "revenueAtStake": 29194.16,
+        "affectedOrders": 268
+      },
+      {
+        "sku": "PART008",
+        "name": "Dark Chocolate Santas",
+        "requiredUnits": 712.0,
+        "usableUnits": 380.0,
+        "shortUnits": 332.0,
+        "fillRatePercent": 53.4,
+        "revenueAtStake": 21420.96,
+        "affectedOrders": 179
+      }
+    ]
+  },
+  "inbound": [
+    {
+      "purchaseOrderId": "2eccc48b-4e83-46d7-8f80-9aeca675c3aa",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART005",
+      "name": "Gingerbread House Kit",
+      "orderedUnits": 320.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-26",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 1616.64
+    },
+    {
+      "purchaseOrderId": "70be6cc1-c717-4d69-b713-0a48c419dc0e",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART007",
+      "name": "Milk Chocolate Truffles (12 ct)",
+      "orderedUnits": 320.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-06",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 1532.44
+    },
+    {
+      "purchaseOrderId": "70be6cc1-c717-4d69-b713-0a48c419dc0e",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART005",
+      "name": "Gingerbread House Kit",
+      "orderedUnits": 380.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-06",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 1532.44
+    },
+    {
+      "purchaseOrderId": "d1ffdef4-6fc5-4830-9a17-866541c4c181",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART007",
+      "name": "Milk Chocolate Truffles (12 ct)",
+      "orderedUnits": 350.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-18",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 1252.48
+    },
+    {
+      "purchaseOrderId": "22a1083d-28c2-421f-8eae-4c10c1130471",
+      "supplierId": "SUP-0005",
+      "supplierName": "Prairie Crunch Snacks",
+      "sku": "PART011",
+      "name": "Honey Roasted Cashews (8 oz)",
+      "orderedUnits": 390.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-02",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 55.8,
+      "riskScore": 1134.84
+    },
+    {
+      "purchaseOrderId": "22a1083d-28c2-421f-8eae-4c10c1130471",
+      "supplierId": "SUP-0005",
+      "supplierName": "Prairie Crunch Snacks",
+      "sku": "PART012",
+      "name": "Mixed Holiday Nuts (16 oz)",
+      "orderedUnits": 410.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-02",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 55.8,
+      "riskScore": 1134.84
+    },
+    {
+      "purchaseOrderId": "22a1083d-28c2-421f-8eae-4c10c1130471",
+      "supplierId": "SUP-0005",
+      "supplierName": "Prairie Crunch Snacks",
+      "sku": "PART009",
+      "name": "Hot Cocoa Mix (6 pk)",
+      "orderedUnits": 420.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-02",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 55.8,
+      "riskScore": 1134.84
+    },
+    {
+      "purchaseOrderId": "216a7930-6ed8-47f2-b9d0-a5e9feb535ba",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART011",
+      "name": "Honey Roasted Cashews (8 oz)",
+      "orderedUnits": 440.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-01",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 1100.92
+    },
+    {
+      "purchaseOrderId": "216a7930-6ed8-47f2-b9d0-a5e9feb535ba",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART006",
+      "name": "Shortbread Tin",
+      "orderedUnits": 320.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-01",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 1100.92
+    },
+    {
+      "purchaseOrderId": "73ee6fc8-82f1-4484-b3c3-c8dfd8e9bd9e",
+      "supplierId": "SUP-0005",
+      "supplierName": "Prairie Crunch Snacks",
+      "sku": "PART013",
+      "name": "Caramel Popcorn Tin",
+      "orderedUnits": 380.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-18",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 55.8,
+      "riskScore": 1089.53
+    },
+    {
+      "purchaseOrderId": "73ee6fc8-82f1-4484-b3c3-c8dfd8e9bd9e",
+      "supplierId": "SUP-0005",
+      "supplierName": "Prairie Crunch Snacks",
+      "sku": "PART011",
+      "name": "Honey Roasted Cashews (8 oz)",
+      "orderedUnits": 230.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-18",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 55.8,
+      "riskScore": 1089.53
+    },
+    {
+      "purchaseOrderId": "73ee6fc8-82f1-4484-b3c3-c8dfd8e9bd9e",
+      "supplierId": "SUP-0005",
+      "supplierName": "Prairie Crunch Snacks",
+      "sku": "PART006",
+      "name": "Shortbread Tin",
+      "orderedUnits": 450.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-18",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 55.8,
+      "riskScore": 1089.53
+    },
+    {
+      "purchaseOrderId": "c2564495-4a35-413d-b47d-7ea27244a189",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART010",
+      "name": "Roasted Cinnamon Almonds (8 oz)",
+      "orderedUnits": 450.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-20",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 1041.98
+    },
+    {
+      "purchaseOrderId": "4630a44a-241d-4217-b69d-3ea26ea4e51a",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART003",
+      "name": "Butter Sugar Cookies (12 ct)",
+      "orderedUnits": 110.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-18",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 975.14
+    },
+    {
+      "purchaseOrderId": "4630a44a-241d-4217-b69d-3ea26ea4e51a",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART007",
+      "name": "Milk Chocolate Truffles (12 ct)",
+      "orderedUnits": 490.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-18",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 975.14
+    },
+    {
+      "purchaseOrderId": "56324f2b-550b-43f2-8664-97e220dd03e2",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART014",
+      "name": "Cranberry Granola Bars (6 ct)",
+      "orderedUnits": 370.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-01",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 915.68
+    },
+    {
+      "purchaseOrderId": "56324f2b-550b-43f2-8664-97e220dd03e2",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART013",
+      "name": "Caramel Popcorn Tin",
+      "orderedUnits": 470.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2027-01-01",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 915.68
+    },
+    {
+      "purchaseOrderId": "d7638d3a-10e1-47b4-9acb-b25542adfafb",
+      "supplierId": "SUP-0005",
+      "supplierName": "Prairie Crunch Snacks",
+      "sku": "PART006",
+      "name": "Shortbread Tin",
+      "orderedUnits": 250.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-14",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 55.8,
+      "riskScore": 887.87
+    },
+    {
+      "purchaseOrderId": "d7638d3a-10e1-47b4-9acb-b25542adfafb",
+      "supplierId": "SUP-0005",
+      "supplierName": "Prairie Crunch Snacks",
+      "sku": "PART013",
+      "name": "Caramel Popcorn Tin",
+      "orderedUnits": 320.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-14",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 55.8,
+      "riskScore": 887.87
+    },
+    {
+      "purchaseOrderId": "c02fa005-fb27-4254-ae15-79ec706cb480",
+      "supplierId": "SUP-0002",
+      "supplierName": "Golden Oven Bakery",
+      "sku": "PART013",
+      "name": "Caramel Popcorn Tin",
+      "orderedUnits": 220.0,
+      "inboundUnits": 0.0,
+      "dueDate": "2026-12-30",
+      "eta": null,
+      "projectedDaysLate": null,
+      "shipmentStatus": "not shipped",
+      "supplierOnTimePercent": 57.9,
+      "riskScore": 884.1
+    }
+  ],
+  "humidity": {
+    "openIssues": [
+      {
+        "uid": "GL-HUM-LOC-WARE-001-20261213T1100Z",
+        "description": "High outdoor humidity forecast for LOC-WARE-001: 58 damp hours ahead, peak 96%",
+        "window": [
+          "2026-12-13T11:00:00+00:00",
+          "2026-12-13T13:00:00+00:00"
+        ],
+        "peakOutdoorRelativeHumidityPct": 96,
+        "weatherSource": "https://api.weather.gov/gridpoints/CTP/109,38/forecast/hourly"
+      }
+    ],
+    "softGoodsExposure": [
+      {
+        "sku": "PART003",
+        "name": "Butter Sugar Cookies (12 ct)",
+        "units": 28294.0
+      },
+      {
+        "sku": "PART007",
+        "name": "Milk Chocolate Truffles (12 ct)",
+        "units": 17688.0
+      },
+      {
+        "sku": "PART014",
+        "name": "Cranberry Granola Bars (6 ct)",
+        "units": 12972.0
+      },
+      {
+        "sku": "PART015",
+        "name": "Chocolate Covered Pretzels (8 oz)",
+        "units": 12599.0
+      },
+      {
+        "sku": "PART002",
+        "name": "Peppermint Bark (8 oz)",
+        "units": 7859.0
+      },
+      {
+        "sku": "PART013",
+        "name": "Caramel Popcorn Tin",
+        "units": 6275.0
+      },
+      {
+        "sku": "PART006",
+        "name": "Shortbread Tin",
+        "units": 5519.0
+      },
+      {
+        "sku": "PART005",
+        "name": "Gingerbread House Kit",
+        "units": 1596.0
+      },
+      {
+        "sku": "PART008",
+        "name": "Dark Chocolate Santas",
+        "units": 970.0
+      },
+      {
+        "sku": "PART004",
+        "name": "Gingerbread Cookies (10 ct)",
+        "units": 713.0
+      }
+    ],
+    "softUnits": 94555.0
+  },
+  "swapDesk": {
+    "summary": {
+      "openLines": 2033,
+      "openRevenue": 541819.01,
+      "readyLines": 1402,
+      "blockedLines": 631,
+      "blockedRevenue": 299539.06,
+      "rescuedLines": 294,
+      "rescuedRevenue": 146284.13,
+      "stillBlockedLines": 337,
+      "stillBlockedRevenue": 153254.93,
+      "cliffUnitsUsed": 4102.0,
+      "agedOutUnits": 33312.0,
+      "storeOrderLines": 812,
+      "storeOrderLinesPackable": 812,
+      "forecastBaskets": 9787.0,
+      "forecastBasketsUnpacked": 3007.0
+    },
+    "comparison": {
+      "revenueUnpackedWithoutSwaps": 244100.0,
+      "revenueUnpackedWithSwaps": 153254.93,
+      "netRevenueProtected": 90845.07,
+      "basketLinesUnpackedWithoutSwaps": 506,
+      "basketLinesUnpackedWithSwaps": 337,
+      "agedOutUnitsWithoutSwaps": 41348.0,
+      "agedOutUnitsWithSwaps": 33312.0,
+      "forecastBasketsUnpackedWithoutSwaps": 4500.0,
+      "forecastBasketsUnpackedWithSwaps": 3007.0
+    },
+    "cards": [
+      {
+        "product": "PROD003",
+        "productName": "Chocolate Deluxe Basket",
+        "swaps": [
+          {
+            "replace": "PART008",
+            "with": "PART007",
+            "unitsPerBasket": 1.0,
+            "rule": "SWAP-006",
+            "replaceName": "Dark Chocolate Santas",
+            "withName": "Milk Chocolate Truffles (12 ct)"
+          }
+        ],
+        "orders": 8,
+        "lines": 119,
+        "baskets": 1105.0,
+        "revenue": 66288.95,
+        "cliffUnitsUsed": 1338.0,
+        "firstShip": "2026-12-11",
+        "lots": [
+          {
+            "lotId": "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+            "expiresAt": "2027-01-11"
+          },
+          {
+            "lotId": "7ff8bf30-79e8-4384-80a2-1ae512ccfe5b",
+            "expiresAt": "2027-01-19"
+          },
+          {
+            "lotId": "0ddf999a-6f2f-4101-8ae9-e4890186a216",
+            "expiresAt": "2027-01-27"
+          },
+          {
+            "lotId": "PO:43514eda-97a6-4de0-ab76-664fa560d554-30",
+            "expiresAt": "2100-01-01"
+          },
+          {
+            "lotId": "PO:db933970-59f2-4c65-985c-817039795b09-10",
+            "expiresAt": "2100-01-01"
+          }
+        ]
+      },
+      {
+        "product": "PROD008",
+        "productName": "Office Party Sharing Tray",
+        "swaps": [
+          {
+            "replace": "PART004",
+            "with": "PART006",
+            "unitsPerBasket": 2.0,
+            "rule": "SWAP-005",
+            "replaceName": "Gingerbread Cookies (10 ct)",
+            "withName": "Shortbread Tin"
+          },
+          {
+            "replace": "PART008",
+            "with": "PART007",
+            "unitsPerBasket": 2.0,
+            "rule": "SWAP-007",
+            "replaceName": "Dark Chocolate Santas",
+            "withName": "Milk Chocolate Truffles (12 ct)"
+          }
+        ],
+        "orders": 5,
+        "lines": 76,
+        "baskets": 691.0,
+        "revenue": 37998.09,
+        "cliffUnitsUsed": 1956.0,
+        "firstShip": "2026-12-11",
+        "lots": [
+          {
+            "lotId": "4a296906-5ded-4741-a11e-22ee9936ac39",
+            "expiresAt": "2027-01-10"
+          },
+          {
+            "lotId": "ff7cdb7c-2da2-42eb-978b-c5a4f0ccee74",
+            "expiresAt": "2027-01-10"
+          },
+          {
+            "lotId": "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+            "expiresAt": "2027-01-11"
+          },
+          {
+            "lotId": "b57dad7c-1689-450e-a301-20c5d1148ef6",
+            "expiresAt": "2027-01-14"
+          },
+          {
+            "lotId": "7ff8bf30-79e8-4384-80a2-1ae512ccfe5b",
+            "expiresAt": "2027-01-19"
+          }
+        ]
+      },
+      {
+        "product": "PROD008",
+        "productName": "Office Party Sharing Tray",
+        "swaps": [
+          {
+            "replace": "PART004",
+            "with": "PART006",
+            "unitsPerBasket": 2.0,
+            "rule": "SWAP-005",
+            "replaceName": "Gingerbread Cookies (10 ct)",
+            "withName": "Shortbread Tin"
+          }
+        ],
+        "orders": 4,
+        "lines": 29,
+        "baskets": 259.0,
+        "revenue": 14242.41,
+        "cliffUnitsUsed": 230.0,
+        "firstShip": "2026-12-19",
+        "lots": [
+          {
+            "lotId": "ff7cdb7c-2da2-42eb-978b-c5a4f0ccee74",
+            "expiresAt": "2027-01-10"
+          },
+          {
+            "lotId": "37cc8de1-a77f-4486-a07b-b07cfdb335d2",
+            "expiresAt": "2027-01-11"
+          },
+          {
+            "lotId": "b57dad7c-1689-450e-a301-20c5d1148ef6",
+            "expiresAt": "2027-01-14"
+          },
+          {
+            "lotId": "57d05cfa-dbde-4d08-aaf6-8fb4a60af4c7",
+            "expiresAt": "2027-01-28"
+          },
+          {
+            "lotId": "PO:d7638d3a-10e1-47b4-9acb-b25542adfafb-10",
+            "expiresAt": "2100-01-01"
+          }
+        ]
+      },
+      {
+        "product": "PROD008",
+        "productName": "Office Party Sharing Tray",
+        "swaps": [
+          {
+            "replace": "PART008",
+            "with": "PART007",
+            "unitsPerBasket": 2.0,
+            "rule": "SWAP-007",
+            "replaceName": "Dark Chocolate Santas",
+            "withName": "Milk Chocolate Truffles (12 ct)"
+          }
+        ],
+        "orders": 4,
+        "lines": 23,
+        "baskets": 198.0,
+        "revenue": 10888.02,
+        "cliffUnitsUsed": 304.0,
+        "firstShip": "2026-12-11",
+        "lots": [
+          {
+            "lotId": "0ffff886-2f11-440c-838c-7936e1f4c0b0",
+            "expiresAt": "2027-01-11"
+          },
+          {
+            "lotId": "7ff8bf30-79e8-4384-80a2-1ae512ccfe5b",
+            "expiresAt": "2027-01-19"
+          },
+          {
+            "lotId": "7af6f84a-a0a6-4c25-8b20-e31348facf31",
+            "expiresAt": "2027-01-24"
+          },
+          {
+            "lotId": "PO:0b222d1e-de38-4623-bc8b-a1364e0c5e44-10",
+            "expiresAt": "2100-01-01"
+          }
+        ]
+      },
+      {
+        "product": "PROD001",
+        "productName": "Classic Holiday Cookie Basket",
+        "swaps": [
+          {
+            "replace": "PART004",
+            "with": "PART006",
+            "unitsPerBasket": 1.0,
+            "rule": "SWAP-002",
+            "replaceName": "Gingerbread Cookies (10 ct)",
+            "withName": "Shortbread Tin"
+          }
+        ],
+        "orders": 6,
+        "lines": 31,
+        "baskets": 216.0,
+        "revenue": 8637.84,
+        "cliffUnitsUsed": 124.0,
+        "firstShip": "2026-12-13",
+        "lots": [
+          {
+            "lotId": "4a296906-5ded-4741-a11e-22ee9936ac39",
+            "expiresAt": "2027-01-10"
+          },
+          {
+            "lotId": "37cc8de1-a77f-4486-a07b-b07cfdb335d2",
+            "expiresAt": "2027-01-11"
+          },
+          {
+            "lotId": "b57dad7c-1689-450e-a301-20c5d1148ef6",
+            "expiresAt": "2027-01-14"
+          },
+          {
+            "lotId": "57d05cfa-dbde-4d08-aaf6-8fb4a60af4c7",
+            "expiresAt": "2027-01-28"
+          },
+          {
+            "lotId": "PO:d7638d3a-10e1-47b4-9acb-b25542adfafb-10",
+            "expiresAt": "2100-01-01"
+          }
+        ]
+      },
+      {
+        "product": "PROD007",
+        "productName": "Winter Wonderland Grand Basket",
+        "swaps": [
+          {
+            "replace": "PART001",
+            "with": "PART002",
+            "unitsPerBasket": 1.0,
+            "rule": "SWAP-010",
+            "replaceName": "Candy Canes (12 ct)",
+            "withName": "Peppermint Bark (8 oz)"
+          }
+        ],
+        "orders": 1,
+        "lines": 8,
+        "baskets": 72.0,
+        "revenue": 6479.28,
+        "cliffUnitsUsed": 72.0,
+        "firstShip": "2026-12-11",
+        "lots": [
+          {
+            "lotId": "1c9129bd-4003-4e36-a232-46e49e7400e1",
+            "expiresAt": "2027-01-02"
+          },
+          {
+            "lotId": "a19888ce-e9a9-4f0a-8783-a5829e81bd03",
+            "expiresAt": "2027-01-09"
+          }
+        ]
+      },
+      {
+        "product": "PROD002",
+        "productName": "Peppermint Lovers Basket",
+        "swaps": [
+          {
+            "replace": "PART001",
+            "with": "PART002",
+            "unitsPerBasket": 1.0,
+            "rule": "SWAP-008",
+            "replaceName": "Candy Canes (12 ct)",
+            "withName": "Peppermint Bark (8 oz)"
+          }
+        ],
+        "orders": 1,
+        "lines": 4,
+        "baskets": 32.0,
+        "revenue": 1119.68,
+        "cliffUnitsUsed": 64.0,
+        "firstShip": "2026-12-15",
+        "lots": [
+          {
+            "lotId": "a19888ce-e9a9-4f0a-8783-a5829e81bd03",
+            "expiresAt": "2027-01-09"
+          }
+        ]
+      },
+      {
+        "product": "PROD004",
+        "productName": "Gingerbread House Kit Basket",
+        "swaps": [
+          {
+            "replace": "PART001",
+            "with": "PART002",
+            "unitsPerBasket": 1.0,
+            "rule": "SWAP-009",
+            "replaceName": "Candy Canes (12 ct)",
+            "withName": "Peppermint Bark (8 oz)"
+          }
+        ],
+        "orders": 1,
+        "lines": 4,
+        "baskets": 14.0,
+        "revenue": 629.86,
+        "cliffUnitsUsed": 14.0,
+        "firstShip": "2026-12-11",
+        "lots": [
+          {
+            "lotId": "1c9129bd-4003-4e36-a232-46e49e7400e1",
+            "expiresAt": "2027-01-02"
+          },
+          {
+            "lotId": "a19888ce-e9a9-4f0a-8783-a5829e81bd03",
+            "expiresAt": "2027-01-09"
+          }
+        ]
+      }
+    ],
+    "stillBlocked": [
+      {
+        "sku": "PART003",
+        "name": "Butter Sugar Cookies (12 ct)",
+        "lines": 247,
+        "revenue": 117592.09,
+        "reason": "no alternate recipe for Butter Sugar Cookies (12 ct)"
+      },
+      {
+        "sku": "PART008",
+        "name": "Dark Chocolate Santas",
+        "lines": 87,
+        "revenue": 44816.85,
+        "reason": "no alternate recipe for Butter Sugar Cookies (12 ct)"
+      },
+      {
+        "sku": "PART004",
+        "name": "Gingerbread Cookies (10 ct)",
+        "lines": 74,
+        "revenue": 30413.86,
+        "reason": "alternates exist but their sellable stock is short too"
+      },
+      {
+        "sku": "PART016",
+        "name": "Gift Basket & Wrap Set",
+        "lines": 58,
+        "revenue": 25630.07,
+        "reason": "no alternate recipe for Gift Basket & Wrap Set"
+      },
+      {
+        "sku": "PART001",
+        "name": "Candy Canes (12 ct)",
+        "lines": 12,
+        "revenue": 3374.25,
+        "reason": "alternates exist but their sellable stock is short too"
+      }
+    ],
+    "supplierSlipDays": {
+      "SUP-0001": 0,
+      "SUP-0002": 3,
+      "SUP-0003": 0,
+      "SUP-0004": 0,
+      "SUP-0005": 3,
+      "SUP-0006": 0
+    },
+    "rules": {
+      "minDaysSellable": 21,
+      "packLeadDays": 1,
+      "cliffDays": 45,
+      "supplierSlipPercentile": 80
+    }
+  },
+  "nativeProof": {
+    "cube": "GiftlineSupplierPerformance",
+    "businessKpis": [
+      "GiftlineRequestedOnTimePercent",
+      "GiftlineCommittedOnTimePercent",
+      "GiftlineOpenSupplierRiskValue",
+      "GiftlineDampHoursAhead"
+    ],
+    "restApi": "/giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11",
+    "autoDocs": "/giftline/docs",
+    "openApi": "/giftline/openapi.json",
+    "biEndpoints": [
+      "/api/bi/suppliers",
+      "/api/bi/purchase-orders",
+      "/api/bi/swap-desk",
+      "/api/bi/inventory-expiry",
+      "/api/bi/humidity"
+    ],
+    "issueCategory": "WarehouseHumidity",
+    "swapRules": "SC_Data.BOM rows with isAlternate=1 and substituteFor",
+    "sourceTables": 1510
+  }
+}

@@ -1,0 +1,393 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Giftline.REST - Interactive API",
+    "version": "1.1.0",
+    "description": "Small public REST surface for the Giftline Command demo.",
+    "x-community-idea": "https://ideas.intersystems.com/ideas/DPI-I-767"
+  },
+  "servers": [
+    {
+      "url": "/giftline",
+      "description": "InterSystems IRIS %CSP.REST dispatch"
+    }
+  ],
+  "tags": [
+    {
+      "name": "System"
+    },
+    {
+      "name": "AutoDocs (DPI-I-767)"
+    },
+    {
+      "name": "Warehouse Operations"
+    },
+    {
+      "name": "Power BI Data Feeds"
+    }
+  ],
+  "paths": {
+    "/health": {
+      "get": {
+        "operationId": "Giftline.REST.Health",
+        "summary": "Check Giftline REST API health",
+        "description": "Service health probe.",
+        "tags": [
+          "System"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/docs": {
+      "get": {
+        "operationId": "Giftline.REST.Docs",
+        "summary": "Interactive OpenAPI documentation UI (DPI-I-767)",
+        "description": "Serve the auto-generated interactive API documentation UI (Community Opportunity DPI-I-767).",
+        "tags": [
+          "AutoDocs (DPI-I-767)"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/openapi.json": {
+      "get": {
+        "operationId": "Giftline.REST.OpenAPI",
+        "summary": "Live OpenAPI 3.0.3 specification from %CSP.REST UrlMap",
+        "description": "Dynamically introspect any compiled %CSP.REST dispatch class into an OpenAPI 3.0.3 schema (DPI-I-767).",
+        "tags": [
+          "AutoDocs (DPI-I-767)"
+        ],
+        "parameters": [
+          {
+            "name": "class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "Giftline.REST"
+            },
+            "description": "Compiled %CSP.REST class to introspect"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/next-lot": {
+      "get": {
+        "operationId": "Giftline.REST.NextLot",
+        "summary": "FEFO next-expiring eligible inventory lot",
+        "description": "Return the earliest-expiring lot that can still ship after the sellable window.\nThe window defaults to 21 days (the contest's \"within the next 3 weeks\" rule) and can be\nchanged per call with minDays=0..365. A lot expiring exactly on asOf + minDays is too soon.",
+        "tags": [
+          "Warehouse Operations"
+        ],
+        "parameters": [
+          {
+            "name": "sku",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "PART002"
+            },
+            "description": "Product SKU ID"
+          },
+          {
+            "name": "location",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "LOC-WARE-001"
+            },
+            "description": "Warehouse site location ID"
+          },
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "default": "2026-12-11"
+            },
+            "description": "Snapshot reference date (YYYY-MM-DD)"
+          },
+          {
+            "name": "minDays",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "21"
+            },
+            "description": "Minimum sellable days remaining after asOf (0..365)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/supplier-facts": {
+      "get": {
+        "operationId": "Giftline.REST.SupplierFacts",
+        "summary": "Top 100 scored supplier purchase-order facts",
+        "description": "Read back the top 100 scored supplier facts used by the native cube.",
+        "tags": [
+          "Warehouse Operations"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/swap-desk": {
+      "get": {
+        "operationId": "Giftline.REST.SwapDesk",
+        "summary": "Run Swap Desk planner in Embedded Python",
+        "description": "Run Swap Desk inside IRIS (Embedded Python) and return the plan with and without swaps.",
+        "tags": [
+          "Warehouse Operations"
+        ],
+        "parameters": [
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "2026-12-11"
+            },
+            "description": "Snapshot reference date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/bi/suppliers": {
+      "get": {
+        "operationId": "Giftline.REST.BISuppliers",
+        "summary": "BI table: Supplier OTIF & open risk",
+        "description": "Tabular supplier reliability summary for Power BI / Tableau.",
+        "tags": [
+          "Power BI Data Feeds"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/bi/purchase-orders": {
+      "get": {
+        "operationId": "Giftline.REST.BIPurchaseOrders",
+        "summary": "BI table: All scored purchase orders",
+        "description": "Complete scored purchase-order fact table for Power BI / Tableau.",
+        "tags": [
+          "Power BI Data Feeds"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/bi/swap-desk": {
+      "get": {
+        "operationId": "Giftline.REST.BISwapDesk",
+        "summary": "BI table: Swap Desk recipe proposals",
+        "description": "Swap Desk alternate-recipe proposals for Power BI / Tableau.",
+        "tags": [
+          "Power BI Data Feeds"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/bi/inventory-expiry": {
+      "get": {
+        "operationId": "Giftline.REST.BIInventoryExpiry",
+        "summary": "BI table: Inventory lots & expiry buckets",
+        "description": "Positive-stock inventory lots with FEFO expiry buckets for Power BI / Tableau.",
+        "tags": [
+          "Power BI Data Feeds"
+        ],
+        "parameters": [
+          {
+            "name": "asOf",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "default": "2026-12-11"
+            },
+            "description": "Snapshot reference date (YYYY-MM-DD)"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    },
+    "/bi/humidity": {
+      "get": {
+        "operationId": "Giftline.REST.BIHumidity",
+        "summary": "BI table: Warehouse hourly humidity forecast",
+        "description": "Current hourly warehouse humidity readings for Power BI / Tableau.",
+        "tags": [
+          "Power BI Data Feeds"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Successful response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request parameters"
+          }
+        }
+      }
+    }
+  },
+  "x-iris-dispatch-class": "Giftline.REST",
+  "x-generated-at": "2026-12-13T10:09:20.636691+00:00"
+}

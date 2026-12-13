@@ -1,0 +1,98 @@
+[
+  {
+    "snapshotDate": "2026-12-11",
+    "product": "PROD003",
+    "productName": "Chocolate Deluxe Basket",
+    "swapText": "Milk Chocolate Truffles (12 ct) x1 for Dark Chocolate Santas",
+    "lines": 119,
+    "baskets": 1105.0,
+    "revenue": 66288.95,
+    "cliffUnitsUsed": 1338.0,
+    "firstShip": "2026-12-11",
+    "lots": "0ffff886-2f11-440c-838c-7936e1f4c0b0 (2027-01-11), 7ff8bf30-79e8-4384-80a2-1ae512ccfe5b (2027-01-19), 0ddf999a-6f2f-4101-8ae9-e4890186a216 (2027-01-27), PO:43514eda-97a6-4de0-ab76-664fa560d554-30 (2100-01-01), PO:db933970-59f2-4c65-985c-817039795b09-10 (2100-01-01)"
+  },
+  {
+    "snapshotDate": "2026-12-11",
+    "product": "PROD008",
+    "productName": "Office Party Sharing Tray",
+    "swapText": "Shortbread Tin x2 for Gingerbread Cookies (10 ct); Milk Chocolate Truffles (12 ct) x2 for Dark Chocolate Santas",
+    "lines": 76,
+    "baskets": 691.0,
+    "revenue": 37998.09,
+    "cliffUnitsUsed": 1956.0,
+    "firstShip": "2026-12-11",
+    "lots": "4a296906-5ded-4741-a11e-22ee9936ac39 (2027-01-10), ff7cdb7c-2da2-42eb-978b-c5a4f0ccee74 (2027-01-10), 0ffff886-2f11-440c-838c-7936e1f4c0b0 (2027-01-11), b57dad7c-1689-450e-a301-20c5d1148ef6 (2027-01-14), 7ff8bf30-79e8-4384-80a2-1ae512ccfe5b (2027-01-19)"
+  },
+  {
+    "snapshotDate": "2026-12-11",
+    "product": "PROD008",
+    "productName": "Office Party Sharing Tray",
+    "swapText": "Shortbread Tin x2 for Gingerbread Cookies (10 ct)",
+    "lines": 29,
+    "baskets": 259.0,
+    "revenue": 14242.41,
+    "cliffUnitsUsed": 230.0,
+    "firstShip": "2026-12-19",
+    "lots": "ff7cdb7c-2da2-42eb-978b-c5a4f0ccee74 (2027-01-10), 37cc8de1-a77f-4486-a07b-b07cfdb335d2 (2027-01-11), b57dad7c-1689-450e-a301-20c5d1148ef6 (2027-01-14), 57d05cfa-dbde-4d08-aaf6-8fb4a60af4c7 (2027-01-28), PO:d7638d3a-10e1-47b4-9acb-b25542adfafb-10 (2100-01-01)"
+  },
+  {
+    "snapshotDate": "2026-12-11",
+    "product": "PROD008",
+    "productName": "Office Party Sharing Tray",
+    "swapText": "Milk Chocolate Truffles (12 ct) x2 for Dark Chocolate Santas",
+    "lines": 23,
+    "baskets": 198.0,
+    "revenue": 10888.02,
+    "cliffUnitsUsed": 304.0,
+    "firstShip": "2026-12-11",
+    "lots": "0ffff886-2f11-440c-838c-7936e1f4c0b0 (2027-01-11), 7ff8bf30-79e8-4384-80a2-1ae512ccfe5b (2027-01-19), 7af6f84a-a0a6-4c25-8b20-e31348facf31 (2027-01-24), PO:0b222d1e-de38-4623-bc8b-a1364e0c5e44-10 (2100-01-01)"
+  },
+  {
+    "snapshotDate": "2026-12-11",
+    "product": "PROD001",
+    "productName": "Classic Holiday Cookie Basket",
+    "swapText": "Shortbread Tin x1 for Gingerbread Cookies (10 ct)",
+    "lines": 31,
+    "baskets": 216.0,
+    "revenue": 8637.84,
+    "cliffUnitsUsed": 124.0,
+    "firstShip": "2026-12-13",
+    "lots": "4a296906-5ded-4741-a11e-22ee9936ac39 (2027-01-10), 37cc8de1-a77f-4486-a07b-b07cfdb335d2 (2027-01-11), b57dad7c-1689-450e-a301-20c5d1148ef6 (2027-01-14), 57d05cfa-dbde-4d08-aaf6-8fb4a60af4c7 (2027-01-28), PO:d7638d3a-10e1-47b4-9acb-b25542adfafb-10 (2100-01-01)"
+  },
+  {
+    "snapshotDate": "2026-12-11",
+    "product": "PROD007",
+    "productName": "Winter Wonderland Grand Basket",
+    "swapText": "Peppermint Bark (8 oz) x1 for Candy Canes (12 ct)",
+    "lines": 8,
+    "baskets": 72.0,
+    "revenue": 6479.28,
+    "cliffUnitsUsed": 72.0,
+    "firstShip": "2026-12-11",
+    "lots": "1c9129bd-4003-4e36-a232-46e49e7400e1 (2027-01-02), a19888ce-e9a9-4f0a-8783-a5829e81bd03 (2027-01-09)"
+  },
+  {
+    "snapshotDate": "2026-12-11",
+    "product": "PROD002",
+    "productName": "Peppermint Lovers Basket",
+    "swapText": "Peppermint Bark (8 oz) x1 for Candy Canes (12 ct)",
+    "lines": 4,
+    "baskets": 32.0,
+    "revenue": 1119.68,
+    "cliffUnitsUsed": 64.0,
+    "firstShip": "2026-12-15",
+    "lots": "a19888ce-e9a9-4f0a-8783-a5829e81bd03 (2027-01-09)"
+  },
+  {
+    "snapshotDate": "2026-12-11",
+    "product": "PROD004",
+    "productName": "Gingerbread House Kit Basket",
+    "swapText": "Peppermint Bark (8 oz) x1 for Candy Canes (12 ct)",
+    "lines": 4,
+    "baskets": 14.0,
+    "revenue": 629.86,
+    "cliffUnitsUsed": 14.0,
+    "firstShip": "2026-12-11",
+    "lots": "1c9129bd-4003-4e36-a232-46e49e7400e1 (2027-01-02), a19888ce-e9a9-4f0a-8783-a5829e81bd03 (2027-01-09)"
+  }
+]

@@ -6,11 +6,11 @@
 
 **Online demo (read-only SCO snapshot):** <https://himanshu748.github.io/giftline-command/> (exported from a clean SCO CE `2026.1-1.7.3` install on the official Dec 11 snapshot; interactive FEFO lot picker runs client-side against exported SCO inventory lots; live weather polling, Embedded Python re-execution, and Management Portal require a local `python3 install.py` install)
 
-**Demo video (3:41, 1080p, captions):** [docs/giftline-demo.mp4](docs/giftline-demo.mp4)
+[Watch the captioned Monday demo](https://himanshu748.github.io/giftline-command/giftline-demo.mp4) (3 min 41 sec, 1080p)
 
 ## Why this entry is different
 
-Most supply-chain dashboards stop at red/amber/green status. Giftline Command links five separate signals into one prioritized action queue:
+Giftline Command brings six warehouse decisions into one prioritized action queue.
 
 1. **Supplier reliability:** requested-date and committed-date on-time performance, late/incomplete orders, and open purchase value at risk.
 2. **Inventory expiry:** FEFO pressure split into expired, inside the 21-day no-ship window, 22–45 days, and healthy stock.
@@ -213,7 +213,9 @@ With live weather the issue depends on the real forecast, so a dry week opens no
 SC> zpm "load /path/to/giftline-command"
 ```
 
-The module holds the code. The CrunchCo data, cube build, Swap Desk run and dashboard come from `install.py`, since they need the contest dataset loaded first.
+For a standalone install, download [Giftline Command 1.0.0](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz) and verify its [SHA-256](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz.sha256). Copy the archive into `/tmp` on a fresh SCO CE instance with IPM enabled. In the SC terminal run `zpm "load /tmp/giftline-command-1.0.0.tgz"` followed by `zpm "list"`. Expect `Activate SUCCESS` and `giftline-command 1.0.0`. This installs the IRIS classes, REST application, Python planner and weather archive.
+
+The CrunchCo data, cube build, Swap Desk run and dashboard come from `install.py`, since they need the contest dataset loaded first.
 
 ### Swap Desk in Embedded Python
 
@@ -259,14 +261,14 @@ See [`bi/README.md`](bi/README.md) for Power BI Desktop refresh steps. All five 
 | Business Intelligence Visualization | Power BI Desktop `.pbip` project [`bi/powerbi/GiftlineCommand.pbip`](bi/powerbi/GiftlineCommand.pbip) + [`bi/README.md`](bi/README.md) connected to live SCO `/api/bi/*` & `/giftline/bi/*` (`iris/Giftline/BI.cls`); schemas & visual bindings verified by `verification/test_bi_contract.py` (Power BI Desktop GUI render unverified on Linux) | + |
 | Embedded Python | `iris/Giftline/SwapDesk.cls` (`Giftline.SwapDesk.Run()`, `[ Language = python ]`, `/giftline/swap-desk`), `iris/Giftline/BI.cls`, `iris/Giftline/AutoDocs.cls`, and `iris/Giftline/Humidity/Feed.cls` | + |
 | Docker Container Usage | [`docker-compose.yml`](docker-compose.yml) + one-command [`install.py`](install.py) launching `intersystems/supplychainorchestrator-community:2026.1-1.7.3` + control tower | + |
-| IPM Package Deployment | [`module.xml`](module.xml) (`giftline-command` v1.0.0), installed via `zpm "load"` by `install.py` (`IPM 0.10.11`) | + |
+| IPM Package Deployment | [Download Giftline Command 1.0.0](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz) · [Install and verify in SC](#ipm-package). Archive tested on fresh SCO CE. Public registry publication requires a separate Open Exchange submission. | + |
 | Online Demo | <https://himanshu748.github.io/giftline-command/> (interactive read-only SCO Monday snapshot demo with client-side FEFO lot picker; no login required) | + |
 | Implement an InterSystems Community Idea | [DPI-I-767 — Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767) implemented in `iris/Giftline/AutoDocs.cls` and exposed at `/giftline/docs` + `/giftline/openapi.json` | + |
 | Find a Bug in Supply Chain Orchestrator | | |
 | Complete the Survey | | |
 | First Article on Developer Community | | |
 | Second Article on Developer Community | | |
-| Video | [`docs/giftline-demo.mp4`](docs/giftline-demo.mp4) (3:41, 1080p, captioned demo of Sam's Monday morning built from real install screens; source in `video/`; YouTube upload pending) | + |
+| Video | [Sam's Monday morning](https://himanshu748.github.io/giftline-command/giftline-demo.mp4) (3 min 41 sec, 1080p, captioned walkthrough using screens from a working installation). [Video source](video/) | + |
 
 ## Repository layout
 

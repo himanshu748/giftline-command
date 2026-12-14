@@ -211,6 +211,15 @@ With live weather the issue depends on the real forecast, so a dry week opens no
 
 ### IPM package
 
+**From the public IPM registry.** `giftline-command` 1.0.0 is published on the InterSystems package registry ([pm.community.intersystems.com/packages/giftline-command](https://pm.community.intersystems.com/packages/giftline-command), linked from [Open Exchange](https://openexchange.intersystems.com/package/Giftline-Command)). On any SCO instance with IPM and internet access, in the SC namespace:
+
+```
+SC> zpm "install giftline-command"
+SC> zpm "list"
+```
+
+Installation succeeded when the output shows `Activate SUCCESS` and `zpm "list"` lists `giftline-command 1.0.0`. The registry archive was checked on Dec 14, 2026: loaded on a fresh SCO CE `2026.1-1.7.3` container with IPM 0.10.11, it reached `Activate SUCCESS` and `zpm "list"` showed `giftline-command 1.0.0`.
+
 `module.xml` packages Giftline's IRIS side as the `giftline-command` module: every class under `iris/Giftline/`, the `/giftline` REST web app and the Swap Desk planner, copied to `mgr/python/giftline_swap_desk.py` for Embedded Python. The SCO image doesn't ship IPM, so `install.py` adds it first. To load the module by hand into an SCO instance that already has IPM, from the repo folder inside the container:
 
 ```
@@ -265,7 +274,7 @@ See [refresh steps and Windows results](bi/README.md) for the tested setup. Powe
 | Business Intelligence Visualization | [Power BI project](bi/powerbi/GiftlineCommand.pbip) with five SCO feeds. [Windows Desktop checks](bi/README.md#verification-note) cover supplier filtering, swap proposals, inventory expiry and the hourly humidity forecast. | + |
 | Embedded Python | `iris/Giftline/SwapDesk.cls` (`Giftline.SwapDesk.Run()`, `[ Language = python ]`, `/giftline/swap-desk`), `iris/Giftline/BI.cls`, `iris/Giftline/AutoDocs.cls`, and `iris/Giftline/Humidity/Feed.cls` | + |
 | Docker Container Usage | [`docker-compose.yml`](docker-compose.yml) + one-command [`install.py`](install.py) launching `intersystems/supplychainorchestrator-community:2026.1-1.7.3` + control tower | + |
-| IPM Package Deployment | [Download Giftline Command 1.0.0](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz) · [Install and verify in SC](#ipm-package). Archive tested on fresh SCO CE. Public registry publication requires a separate Open Exchange submission. | + |
+| IPM Package Deployment | Published on the public IPM registry as [`giftline-command` 1.0.0](https://pm.community.intersystems.com/packages/giftline-command): `zpm "install giftline-command"` then `zpm "list"` ([install and verify](#ipm-package)). Registry archive checked on a fresh SCO CE instance (`Activate SUCCESS`). Offline copy: [giftline-command-1.0.0.tgz](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz). | + |
 | Online Demo | <https://himanshu748.github.io/giftline-command/> (ten recipe scenarios and an interactive FEFO lot picker on a read-only SCO snapshot, no login required) | + |
 | Implement an InterSystems Community Idea | [DPI-I-767 — Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767) implemented in `iris/Giftline/AutoDocs.cls` and exposed at `/giftline/docs` + `/giftline/openapi.json` | + |
 | Find a Bug in Supply Chain Orchestrator | | |

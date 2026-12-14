@@ -277,7 +277,7 @@ See [refresh steps and Windows results](bi/README.md) for the tested setup. Powe
 | IPM Package Deployment | Published on the public IPM registry as [`giftline-command` 1.0.0](https://pm.community.intersystems.com/packages/giftline-command): `zpm "install giftline-command"` then `zpm "list"` ([install and verify](#ipm-package)). Registry archive checked on a fresh SCO CE instance (`Activate SUCCESS`). Offline copy: [giftline-command-1.0.0.tgz](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz). | + |
 | Online Demo | <https://himanshu748.github.io/giftline-command/> (ten recipe scenarios and an interactive FEFO lot picker on a read-only SCO snapshot, no login required) | + |
 | Implement an InterSystems Community Idea | [DPI-I-767 — Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767) implemented in `iris/Giftline/AutoDocs.cls` and exposed at `/giftline/docs` + `/giftline/openapi.json` | + |
-| Find a Bug in Supply Chain Orchestrator | | |
+| Find a Bug in Supply Chain Orchestrator | First bug: [#68](https://github.com/intersystems-community/sco-bug-reports/issues/68) a malformed JSON body answers HTTP 500 instead of 400. Second bug: [#69](https://github.com/intersystems-community/sco-bug-reports/issues/69) sorting by `standardCost` returns it as a JSON string. Both reproduced on a fresh SCO CE `2026.1-1.7.3` container. | + |
 | Complete the Survey | | |
 | First Article on Developer Community | | |
 | Second Article on Developer Community | | |

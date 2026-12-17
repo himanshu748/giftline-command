@@ -463,6 +463,15 @@ def main() -> None:
     }
     (ROOT / "verification" / "install-summary.json").write_text(json.dumps(summary, indent=2, sort_keys=True))
     print(json.dumps(summary, indent=2, sort_keys=True))
+    print(
+        "\nGiftline Command is ready.\n"
+        "  Control tower (start here):  http://127.0.0.1:8080\n"
+        "  Interactive API docs:        http://127.0.0.1:8080/api/docs\n"
+        "  Native SCO dashboard:        " + summary["nativeDashboard"] + "\n"
+        "  Management portal:           " + summary["managementPortal"] + "\n"
+        f"  IRIS sign-in for the portal and native dashboard: user {user}, password in .env (GIFTLINE_IRIS_PASSWORD)\n"
+        "  Proof of this install:       verification/install-summary.json"
+    )
 
 
 if __name__ == "__main__":

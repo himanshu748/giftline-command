@@ -101,3 +101,15 @@ footer { color: var(--muted); padding: 20px 0 36px; font-size: 13px; }
 }
 .badge.SWAP { background: rgba(255,160,90,.18); color: #ffb98a; }
 .panel.swap { margin-bottom: 24px; }
+
+.lot-panel { align-self: start; }
+.lot-form select { width: 100%; background: var(--bg); }
+.lot-answer { border: 1px solid var(--line); border-radius: 14px; padding: 14px; display: grid; gap: 4px; background: rgba(0,0,0,.2); }
+.lot-answer strong { font-size: 18px; }
+.lot-answer span { color: #cfe2ff; }
+.lot-answer small { color: var(--muted); }
+.lot-answer.ok { border-color: rgba(74,222,128,.45); }
+.lot-answer.warn { border-color: rgba(251,191,36,.55); }
+.lot-raw { margin-top: 10px; color: var(--muted); font-size: 12px; }
+.lot-raw summary { cursor: pointer; }
+.lot-raw pre { min-height: 0; margin-top: 8px; }

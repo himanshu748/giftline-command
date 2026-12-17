@@ -11,7 +11,7 @@
     <div>
       <p class="eyebrow">CrunchCo Distribution · Friday 11 December 2026 snapshot</p>
       <h1>Giftline Command</h1>
-      <p class="subtitle">A revenue-first action queue for late suppliers, expiring lots and humid warehouse air — powered by InterSystems Supply Chain Orchestrator.</p>
+      <p class="subtitle">A revenue-first action queue for late suppliers, expiring lots and humid warehouse air, powered by InterSystems Supply Chain Orchestrator.</p>
     </div>
     <div class="hero-card">
       <span>Today's operating answer</span>
@@ -44,18 +44,19 @@
         <div id="actions" class="actions"></div>
       </article>
 
-      <article class="panel accent">
+      <article class="panel accent lot-panel">
         <p class="eyebrow">Native inventory API</p>
         <h2>FEFO lot picker</h2>
         <p>Uses the IRIS REST API inside SCO. It skips expired lots and anything inside the three-week no-ship window.</p>
         <form id="lot-form" class="lot-form">
-          <label>SKU <input name="sku" value="PART002"></label>
+          <label>Item <select name="sku" id="lot-sku"><option value="PART002">Peppermint Bark (8 oz) · PART002</option></select></label>
           <label>Location <input name="location" value="LOC-WARE-001"></label>
           <label>As of <input name="asOf" value="2026-12-11"></label>
           <label>Min days <input name="minDays" type="number" min="0" max="365" value="21"></label>
           <button>Find next lot</button>
         </form>
-        <pre id="lot-result">Waiting for a lookup…</pre>
+        <div id="lot-answer" class="lot-answer" aria-live="polite">Waiting for a lookup…</div>
+        <details class="lot-raw"><summary>Raw API response</summary><pre id="lot-result"></pre></details>
       </article>
     </section>
 

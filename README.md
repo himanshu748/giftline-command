@@ -109,12 +109,14 @@ Last verified on Dec 13, 2026 from a clean clone on Linux (Docker 29, SCO Commun
 
 Open:
 
-- **Control tower:** <http://127.0.0.1:8080>
-- **Interactive API docs (DPI-I-767):** <http://127.0.0.1:52773/giftline/docs> (OpenAPI 3.0.3 JSON at `/giftline/openapi.json` and `/api/openapi.json`)
-- **IRIS REST root:** <http://127.0.0.1:52773/giftline>
+- **Control tower (start here):** <http://127.0.0.1:8080>, no login
+- **Interactive API docs (DPI-I-767):** <http://127.0.0.1:8080/api/docs>, no login. "Try it" runs each read-only route through the control tower (`/api/iris/*`). The OpenAPI 3.0.3 JSON is at `/api/openapi.json`.
+- **IRIS REST root:** <http://127.0.0.1:52773/giftline> (HTTP basic auth, see below)
 - **Native SCO dashboard:** <http://127.0.0.1:52773/csp/sc/_DeepSee.UserPortal.DashboardViewer.zen?DASHBOARD=Giftline/Sam%20Monday%20Morning.dashboard>
 - **Management portal:** <http://127.0.0.1:52773/csp/sys/%25CSP.Portal.Home.zen?$NAMESPACE=SC>
 - **Power BI Desktop project:** [`bi/powerbi/GiftlineCommand.pbip`](bi/powerbi/GiftlineCommand.pbip) (instructions in [`bi/README.md`](bi/README.md))
+
+**Signing in to IRIS.** The native dashboard, the Management Portal and the direct `/giftline` REST calls ask for an IRIS login. Use user `giftline` and the `GIFTLINE_IRIS_PASSWORD` value that the installer wrote to `.env` (`cat .env`). The installer prints these links and the user name when it finishes.
 
 The services bind to loopback (`127.0.0.1`) only.
 
@@ -289,7 +291,7 @@ See [refresh steps and Windows results](bi/README.md) for the tested setup. Powe
 bi/powerbi/                 Power BI Desktop project (GiftlineCommand.pbip, TMDL model, 3-page report)
 bi/README.md                Power BI Desktop setup and refresh instructions
 fetch_dataset.py            downloads the official contest CSVs into dataset/ (not committed)
-docs/dashboard.png          control tower screenshot (Dec 13, 2026)
+docs/dashboard.png          control tower screenshot (Dec 17, 2026)
 docs/sco-dashboard.png      native SCO dashboard screenshot (Dec 13, 2026)
 module.xml                  IPM module definition (giftline-command)
 iris/Giftline/              ObjectScript fact, cube, REST, KPI and dashboard classes, plus the Embedded Python Swap Desk
@@ -331,7 +333,7 @@ docker compose down --remove-orphans
 | Symptom | Likely cause | Fix |
 |---|---|---|
 | Dashboard says data is unavailable | installer still running or SCO restarting | wait 30–60 seconds and refresh |
-| `401` from direct `/giftline` call | missing HTTP basic credentials | use the generated `.env` values or the dashboard proxy `/api/next-lot` |
+| `401` or a login page on port 52773 | IRIS needs a login | sign in as `giftline` with the password in `.env`, or use the no-login routes on port 8080 (`/api/docs`, `/api/next-lot`, `/api/iris/*`) |
 | Image pull fails | registry/network throttling | retry `python3 install.py`; no Docker Hub application image is required |
 | Port already in use | another local service on 8080/52773 | edit the published host ports in `docker-compose.yml` |
 | Weather lookup unavailable | offline environment or NWS outage | no action needed; bundled archive replay is automatic |

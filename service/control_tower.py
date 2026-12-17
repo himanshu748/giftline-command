@@ -79,6 +79,12 @@ class Iris:
         with urllib.request.urlopen(request, timeout=20) as response:
             return json.loads(response.read())
 
+    def get_text(self, path: str) -> str:
+        headers = dict(self.headers, Accept="text/html")
+        request = urllib.request.Request(IRIS_URL + path, headers=headers)
+        with urllib.request.urlopen(request, timeout=20) as response:
+            return response.read().decode("utf-8")
+
 
 class Snapshot:
     def __init__(self) -> None:
@@ -89,6 +95,20 @@ class Snapshot:
 
 SNAPSHOT = Snapshot()
 IRIS = Iris()
+
+# GET-only Giftline.REST routes the control tower may forward without an IRIS login.
+IRIS_READ_ROUTES = {
+    "/health",
+    "/openapi.json",
+    "/next-lot",
+    "/supplier-facts",
+    "/swap-desk",
+    "/bi/suppliers",
+    "/bi/purchase-orders",
+    "/bi/swap-desk",
+    "/bi/inventory-expiry",
+    "/bi/humidity",
+}
 
 
 def fetch_data() -> dict[str, list[dict[str, Any]]]:
@@ -562,6 +582,37 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception as exc:
                 self.send_json({"error": "iris_unavailable", "message": str(exc)}, 503)
             return
+        if parsed.path == "/api/docs":
+            # The interactive DPI-I-767 explorer, served through the control tower so it
+            # opens without an IRIS login. "Try it" calls go to the read-only /api/iris proxy.
+            try:
+                page = IRIS.get_text("/giftline/docs").replace('"/giftline/openapi.json"', '"/api/openapi.json"').replace("'/giftline/openapi.json'", "'/api/openapi.json'")
+            except Exception as exc:
+                self.send_json({"error": "iris_unavailable", "message": str(exc)}, 503)
+                return
+            raw = page.encode("utf-8")
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(raw)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(raw)
+            return
+        if parsed.path.startswith("/api/iris/") and parsed.path[len("/api/iris"):] in IRIS_READ_ROUTES:
+            iris_path = "/giftline" + parsed.path[len("/api/iris"):]
+            if parsed.query:
+                iris_path += "?" + parsed.query
+            try:
+                self.send_json(IRIS.get_json(iris_path))
+            except urllib.error.HTTPError as exc:
+                try:
+                    payload = json.loads(exc.read())
+                except Exception:
+                    payload = {"error": "iris_error"}
+                self.send_json(payload, exc.code)
+            except Exception as exc:
+                self.send_json({"error": "iris_unavailable", "message": str(exc)}, 503)
+            return
         if parsed.path in (
             "/api/bi/suppliers",
             "/api/bi/purchase-orders",
@@ -576,7 +627,10 @@ class Handler(SimpleHTTPRequestHandler):
             try:
                 payload = IRIS.get_json(iris_path)
                 if parsed.path == "/api/openapi.json" and isinstance(payload, dict) and "servers" in payload:
-                    payload["servers"] = [{"url": f"{PUBLIC_IRIS_URL}/giftline", "description": "InterSystems IRIS %CSP.REST dispatch"}]
+                    payload["servers"] = [
+                        {"url": "/api/iris", "description": "Read-only proxy through the control tower (no IRIS login)"},
+                        {"url": f"{PUBLIC_IRIS_URL}/giftline", "description": "InterSystems IRIS %CSP.REST dispatch (HTTP basic auth)"},
+                    ]
                 self.send_json(payload)
             except urllib.error.HTTPError as exc:
                 try:

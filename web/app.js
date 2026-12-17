@@ -84,6 +84,7 @@ function render(data) {
     data.suppliers.map(row => `<tr><td><strong>${esc(row.supplierName)}</strong><br><small>${esc(row.supplierId)}</small></td><td>${esc(row.requestedOnTimePercent ?? '—')}%<br><small>${row.requestedOnTime}/${row.requestedDue}</small></td><td>${esc(row.committedOnTimePercent ?? '—')}%<br><small>${row.committedOnTime}/${row.committedDue}</small></td><td>${row.lateOrders} / ${row.incompleteOrders}</td><td>${money(row.openRiskValue)}</td></tr>`)
   );
 
+  fillLotItems(data.expiry.products);
   const buckets = data.expiry.buckets;
   const total = Math.max(1, buckets.expired + buckets.within21Days + buckets.days22To45 + buckets.healthy);
   const barSpec = [
@@ -128,7 +129,7 @@ function render(data) {
     DeepSee cubes: <code>${esc(data.nativeProof.cube)}</code>, <code>GiftlineWarehouseHumidity</code><br>
     Business KPIs: <code>${data.nativeProof.businessKpis.map(esc).join('</code>, <code>')}</code><br>
     IRIS REST inventory API: <code>${esc(data.nativeProof.restApi)}</code><br>
-    Auto-generated API docs (DPI-I-767): <a href="http://127.0.0.1:52773/giftline/docs" target="_blank" rel="noreferrer">/giftline/docs</a> · <a href="/api/openapi.json" target="_blank" rel="noreferrer">openapi.json</a><br>
+    Auto-generated API docs (DPI-I-767): <a href="/api/docs" target="_blank" rel="noreferrer">interactive docs</a> · <a href="/api/openapi.json" target="_blank" rel="noreferrer">openapi.json</a><br>
     Power BI feeds: <code>/api/bi/suppliers</code>, <code>purchase-orders</code>, <code>swap-desk</code>, <code>inventory-expiry</code>, <code>humidity</code> (<code>bi/powerbi/GiftlineCommand.pbip</code>)<br>
     Issue category: <code>${esc(data.nativeProof.issueCategory)}</code>`;
 }
@@ -137,15 +138,48 @@ document.querySelector('#lot-form').addEventListener('submit', async event => {
   event.preventDefault();
   const params = new URLSearchParams(new FormData(event.target));
   const target = document.querySelector('#lot-result');
-  target.textContent = 'Checking SCO inventory…';
+  const answer = document.querySelector('#lot-answer');
+  const item = document.querySelector('#lot-sku');
+  const itemName = item.selectedOptions[0] ? item.selectedOptions[0].textContent.split(' · ')[0] : params.get('sku');
+  answer.className = 'lot-answer';
+  answer.textContent = 'Checking SCO inventory…';
+  target.textContent = '';
   try {
     const response = await fetch('/api/next-lot?' + params, {cache: 'no-store'});
     const payload = await response.json();
     target.textContent = JSON.stringify(payload, null, 2);
+    answer.innerHTML = lotAnswer(payload, itemName, params);
+    answer.classList.add(payload.lotId ? 'ok' : 'warn');
   } catch (error) {
-    target.textContent = 'Lookup failed: ' + error.message;
+    answer.classList.add('warn');
+    answer.textContent = 'Lookup failed: ' + error.message;
   }
 });
+
+function lotAnswer(payload, itemName, params) {
+  const days = params.get('minDays') || '21';
+  if (payload.lotId) {
+    const expires = String(payload.expiresAt).slice(0, 10);
+    const left = Math.round((Date.parse(expires) - Date.parse(payload.asOf)) / 86400000);
+    return `<div><strong>Pick lot ${esc(String(payload.lotId).slice(0, 8))}</strong> of ${esc(itemName)}</div>`
+      + `<span>${units(payload.quantity)} units on hand · expires ${esc(expires)}, ${left} days after ${esc(payload.asOf)}</span>`
+      + `<small>Skips every lot that is expired or inside the ${esc(days)}-day no-ship window. Full lot ID: ${esc(payload.lotId)}</small>`;
+  }
+  if (payload.error === 'no_eligible_lot') {
+    return `<div><strong>No lot of ${esc(itemName)} can ship</strong></div><span>Every lot in stock is expired or expires within ${esc(days)} days of ${esc(params.get('asOf'))}. Reorder or check inbound receipts.</span>`;
+  }
+  return `<strong>Check the inputs</strong><span>${esc(payload.message || payload.error || 'The API did not return a lot.')}</span>`;
+}
+
+function fillLotItems(products) {
+  const select = document.querySelector('#lot-sku');
+  if (!select || !products || select.dataset.filled) return;
+  const current = select.value;
+  const sorted = [...products].sort((a, b) => String(a.name).localeCompare(String(b.name)));
+  select.innerHTML = sorted.map(row => `<option value="${esc(row.sku)}">${esc(row.name)} · ${esc(row.sku)}</option>`).join('');
+  if ([...select.options].some(option => option.value === current)) select.value = current;
+  select.dataset.filled = '1';
+}
 
 load();
 document.querySelector('#lot-form').requestSubmit();

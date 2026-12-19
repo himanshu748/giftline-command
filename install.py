@@ -24,6 +24,8 @@ from fetch_dataset import fetch_dataset
 ROOT = Path(__file__).resolve().parent
 DATASET = ROOT / "dataset"
 BUILD = ROOT / ".build"
+# Where install.py reaches the IRIS web server; the live demo image moves it off 52773.
+IRIS_HTTP = os.environ.get("GIFTLINE_IRIS_HTTP", "http://127.0.0.1:52773").rstrip("/")
 IMAGE = "containers.intersystems.com/intersystems/supplychainorchestrator-community:2026.1-1.7.3"
 
 # filename, target SC_Data table, CSV-header -> target-column map. Only columns the
@@ -281,7 +283,7 @@ def build_swap_desk_and_dashboard(container: str) -> None:
 
 
 def verify_swap_desk(user: str, password: str) -> dict:
-    code, payload = http_json("http://127.0.0.1:52773/giftline/swap-desk?asOf=2026-12-11", user, password)
+    code, payload = http_json(IRIS_HTTP + "/giftline/swap-desk?asOf=2026-12-11", user, password)
     if code != 200 or not isinstance(payload, dict) or "comparison" not in payload:
         raise RuntimeError(f"Swap Desk REST verification failed with HTTP {code}: {payload}")
     return {"engine": payload.get("engine"), **payload["comparison"], "swapRecipes": len(payload.get("cards") or [])}
@@ -318,7 +320,7 @@ def http_json(url: str, user: str, password: str, body: dict | None = None) -> t
 
 def register_kpis(user: str, password: str) -> list[str]:
     definitions = json.loads((ROOT / "iris" / "kpi-definitions.json").read_text())
-    base = "http://127.0.0.1:52773/api/SC/scbi/v1/kpi"
+    base = IRIS_HTTP + "/api/SC/scbi/v1/kpi"
     names = []
     for definition in definitions:
         code, payload = http_json(base + "/definitions", user, password, definition)
@@ -353,21 +355,21 @@ def run_humidity_feed(container: str) -> dict:
 
 def verify_rest(user: str, password: str) -> dict:
     auth = base64.b64encode(f"{user}:{password}".encode()).decode()
-    url = "http://127.0.0.1:52773/giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11"
+    url = IRIS_HTTP + "/giftline/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11"
     request = urllib.request.Request(url, headers={"Authorization": "Basic " + auth, "Accept": "application/json"})
     with urllib.request.urlopen(request, timeout=15) as response:
         return json.loads(response.read())
 
 
 def verify_auto_docs(user: str, password: str) -> dict:
-    code, spec = http_json("http://127.0.0.1:52773/giftline/openapi.json", user, password)
+    code, spec = http_json(IRIS_HTTP + "/giftline/openapi.json", user, password)
     if code != 200 or not isinstance(spec, dict) or spec.get("openapi") != "3.0.3":
         raise RuntimeError(f"AutoDocs OpenAPI verification failed with HTTP {code}: {spec}")
     paths = spec.get("paths") or {}
     if "/next-lot" not in paths or "/swap-desk" not in paths:
         raise RuntimeError(f"AutoDocs OpenAPI spec missing expected routes: {sorted(paths)}")
     auth = base64.b64encode(f"{user}:{password}".encode()).decode()
-    req = urllib.request.Request("http://127.0.0.1:52773/giftline/docs", headers={"Authorization": "Basic " + auth})
+    req = urllib.request.Request(IRIS_HTTP + "/giftline/docs", headers={"Authorization": "Basic " + auth})
     with urllib.request.urlopen(req, timeout=15) as response:
         html_body = response.read().decode("utf-8", errors="replace")
         if response.status != 200 or "DPI-I-767" not in html_body:
@@ -391,7 +393,7 @@ def verify_bi_feeds(user: str, password: str) -> dict:
     }
     counts: dict[str, int] = {}
     for name, path in feeds.items():
-        code, payload = http_json("http://127.0.0.1:52773" + path, user, password)
+        code, payload = http_json(IRIS_HTTP + path, user, password)
         if code != 200 or not isinstance(payload, list) or not payload:
             raise RuntimeError(f"BI feed {path} verification failed with HTTP {code}")
         counts[name] = len(payload)

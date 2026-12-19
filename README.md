@@ -4,7 +4,9 @@
 
 ![Giftline Command dashboard](docs/dashboard.png)
 
-[Try the Monday snapshot](https://himanshu748.github.io/giftline-command/) · Compare ten recipe approvals and pick a lot from the exported SCO inventory. The local installation runs the planner against IRIS and polls live weather.
+[Open the live demo](https://giftline-command.developer.iris-cloud.app/) · The full app running on SCO in InterSystems Developer Cloud: Swap Desk planned in IRIS, the FEFO lot picker calling the IRIS REST API and humidity issues from the live weather forecast. No login needed. [Interactive API docs](https://giftline-command.developer.iris-cloud.app/api/docs) run against the same instance.
+
+[Try the static Monday snapshot](https://himanshu748.github.io/giftline-command/) · A read-only replay of the Dec 11 data, if you only want a quick look.
 
 [Watch the captioned Monday demo](https://himanshu748.github.io/giftline-command/giftline-demo.mp4) (3 min 41 sec, 1080p)
 
@@ -277,7 +279,7 @@ See [refresh steps and Windows results](bi/README.md) for the tested setup. Powe
 | Embedded Python | `iris/Giftline/SwapDesk.cls` (`Giftline.SwapDesk.Run()`, `[ Language = python ]`, `/giftline/swap-desk`), `iris/Giftline/BI.cls`, `iris/Giftline/AutoDocs.cls`, and `iris/Giftline/Humidity/Feed.cls` | + |
 | Docker Container Usage | [`docker-compose.yml`](docker-compose.yml) + one-command [`install.py`](install.py) launching `intersystems/supplychainorchestrator-community:2026.1-1.7.3` + control tower | + |
 | IPM Package Deployment | Published on the public IPM registry as [`giftline-command` 1.0.0](https://pm.community.intersystems.com/packages/giftline-command): `zpm "install giftline-command"` then `zpm "list"` ([install and verify](#ipm-package)). Registry archive checked on a fresh SCO CE instance (`Activate SUCCESS`). Offline copy: [giftline-command-1.0.0.tgz](https://himanshu748.github.io/giftline-command/giftline-command-1.0.0.tgz). | + |
-| Online Demo | <https://himanshu748.github.io/giftline-command/> (ten recipe scenarios and an interactive FEFO lot picker on a read-only SCO snapshot, no login required) | + |
+| Online Demo | Live on InterSystems Developer Cloud: <https://giftline-command.developer.iris-cloud.app/> (the full app on SCO with live weather, no login required; [API docs](https://giftline-command.developer.iris-cloud.app/api/docs)). Static snapshot: <https://himanshu748.github.io/giftline-command/> | + |
 | Implement an InterSystems Community Idea | [DPI-I-767 — Automatically Expose Interactive API Documentation](https://ideas.intersystems.com/ideas/DPI-I-767) implemented in `iris/Giftline/AutoDocs.cls` and exposed at `/giftline/docs` + `/giftline/openapi.json` | + |
 | Find a Bug in Supply Chain Orchestrator | First bug: [#68](https://github.com/intersystems-community/sco-bug-reports/issues/68) a malformed JSON body answers HTTP 500 instead of 400. Second bug: [#69](https://github.com/intersystems-community/sco-bug-reports/issues/69) sorting by `standardCost` returns it as a JSON string. Both reproduced on a fresh SCO CE `2026.1-1.7.3` container. | + |
 | Complete the Survey | Submitted the SCO contest participant questionnaire on Dec 14, 2026 with this app's Open Exchange link. | + |

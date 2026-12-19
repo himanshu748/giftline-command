@@ -1,0 +1,9 @@
+.git
+.env
+.build
+dataset
+__pycache__
+bi
+docs
+video
+verification/install-summary.json

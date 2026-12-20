@@ -45,6 +45,8 @@ Results on the official snapshot (reproduced by `python3 -m unittest discover -s
 
 The swap rules are Giftline's own dataset: [`data/basket-substitutions.csv`](data/basket-substitutions.csv), 10 rows in the official `BOM.csv` layout that the installer loads into `SC_Data.BOM` next to the contest recipes. Each rule keeps the basket's theme (gingerbread cookies to butter sugar cookies or shortbread, dark chocolate Santas to milk chocolate truffles, candy canes to peppermint bark).
 
+SCO has no place to say who may approve a swap, so Giftline adds its own table for it: [`data/swap-guardrails.csv`](data/swap-guardrails.csv) is loaded into the new IRIS table `Giftline.SwapRecipe` (one row per alternate recipe, new columns `signOff`, `labelChange` and `storeNote`). Swap Desk reads it with Embedded Python and puts the columns on every proposal: four of the eight swaps are auto-approved, four (the Office Party tray and the premium Winter Wonderland basket) wait for the buyer, and one needs a new contents card. The action queue routes buyer swaps to the buyer, the control tower shows the sign-off and the note Sam sends to stores, and a recipe without a guardrail row always goes to the buyer.
+
 `GET /api/promise?runs=40` adds a Monte Carlo view on top: each run draws every open purchase order's lateness from its supplier's history (orders never fully received count as 14 days late) and reports the chance each line can be packed on time, before and after swaps. The seed is fixed, so the numbers are repeatable.
 
 ## Architecture
@@ -274,7 +276,7 @@ See [refresh steps and Windows results](bi/README.md) for the tested setup. Powe
 
 | Bonus Title | Proof | Added |
 | --- | --- | --- |
-| Build Your Own Dataset | [`data/basket-substitutions.csv`](data/basket-substitutions.csv) (10 alternate basket recipes in official `BOM.csv` layout loaded into `SC_Data.BOM` by `install.py`; verified 49 BOM rows in SCO) | + |
+| Build Your Own Dataset | New table: [`data/swap-guardrails.csv`](data/swap-guardrails.csv) loaded into the new IRIS table `Giftline.SwapRecipe` ([class](iris/Giftline/SwapRecipe.cls); new columns `signOff`, `labelChange`, `storeNote` per alternate recipe), read by the Embedded Python Swap Desk to route each swap to auto-approval or the buyer and to write the store note ([tests](verification/test_swap_desk.py)). The swaps themselves come from [`data/basket-substitutions.csv`](data/basket-substitutions.csv), 10 alternate recipes added to `SC_Data.BOM`. Verified on a clean SCO CE install: 10 guardrail rows, 8 proposals with sign-off. | + |
 | Business Intelligence Visualization | [Power BI project](bi/powerbi/GiftlineCommand.pbip) with five SCO feeds. [Windows Desktop checks](bi/README.md#verification-note) cover supplier filtering, swap proposals, inventory expiry and the hourly humidity forecast. | + |
 | Embedded Python | `iris/Giftline/SwapDesk.cls` (`Giftline.SwapDesk.Run()`, `[ Language = python ]`, `/giftline/swap-desk`), `iris/Giftline/BI.cls`, `iris/Giftline/AutoDocs.cls`, and `iris/Giftline/Humidity/Feed.cls` | + |
 | Docker Container Usage | [`docker-compose.yml`](docker-compose.yml) + one-command [`install.py`](install.py) launching `intersystems/supplychainorchestrator-community:2026.1-1.7.3` + control tower | + |
@@ -305,7 +307,7 @@ service/control_tower.py    correlation engine and small HTTP server
 service/humidity_alert.py   standalone humidity detector (offline tests); the live feed is iris/Giftline/Humidity
 service/supplier_scoring.py deterministic supplier receipt scoring
 service/swap_desk.py        FEFO lot planner, alternate-recipe swaps and Monte Carlo promise confidence
-data/                       Giftline's own dataset: basket substitution rules in BOM layout
+data/                       Giftline's own dataset: basket substitution rules in BOM layout + swap guardrails table
 verification/               offline tests and installer proof
 web/                        dependency-free dashboard HTML/CSS/JS
 install.py                  reproducible one-command installer

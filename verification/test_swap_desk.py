@@ -50,6 +50,27 @@ class SwapDeskTest(unittest.TestCase):
         plain = swap_desk.swap_plan(**inputs)
         self.assertEqual(plain["summary"]["rescuedLines"], 0)
 
+    def test_every_alternate_has_a_guardrail(self):
+        alternates = {row["uid"] for row in self.inputs["bom"] if row["isalternate"] == "1"}
+        rails = {row["recipeid"] for row in self.inputs["guardrails"]}
+        self.assertEqual(alternates, rails)
+
+    def test_cards_carry_guardrails(self):
+        summary = self.result["summary"]
+        self.assertEqual(summary["guardrailRows"], 10)
+        for card in self.result["cards"]:
+            self.assertIn(card["signOff"], {"auto", "buyer"})
+            for swap in card["swaps"]:
+                self.assertTrue(swap["storeNote"])
+                self.assertNotIn("No guardrail", swap["storeNote"])
+            self.assertEqual(card["signOff"] == "buyer", any(s["signOff"] == "buyer" for s in card["swaps"]))
+        self.assertEqual(summary["buyerSignOffCards"], sum(1 for c in self.result["cards"] if c["signOff"] == "buyer"))
+
+    def test_missing_guardrail_needs_buyer(self):
+        plain = swap_desk.swap_plan(**dict(self.inputs, guardrails=[]))
+        self.assertTrue(plain["cards"])
+        self.assertTrue(all(card["signOff"] == "buyer" for card in plain["cards"]))
+
     def test_fefo_respects_window(self):
         pool = swap_desk.Pool([
             swap_desk.Lot("old", "X", 5, AS_OF + dt.timedelta(days=21), dt.date.min),

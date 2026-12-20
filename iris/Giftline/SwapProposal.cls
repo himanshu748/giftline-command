@@ -25,6 +25,15 @@ Property FirstShip As %String;
 /// Soonest-expiring substitute lots this swap draws, comma separated.
 Property Lots As %String(MAXLEN = 1000);
 
+/// From Giftline.SwapRecipe: auto or buyer (buyer if any swap in the card needs the buyer).
+Property SignOff As %String;
+
+/// From Giftline.SwapRecipe: the basket's contents card has to be reprinted.
+Property LabelChange As %Boolean;
+
+/// From Giftline.SwapRecipe: the note Sam sends to stores.
+Property StoreNote As %String(MAXLEN = 500);
+
 Index SnapshotIdx On SnapshotDate;
 
 }

@@ -99,6 +99,9 @@ footer { color: var(--muted); padding: 20px 0 36px; font-size: 13px; }
   .metric b { font-size: clamp(18px, 4vw, 28px); overflow-wrap: anywhere; }
   .lot-form { grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); }
 }
+.badge.AUTO { background: rgba(111,227,165,.14); color: #87e9b4; }
+.badge.BUYER { background: rgba(255,199,101,.16); color: #ffd38a; }
+.store-note { display: inline-block; max-width: 260px; color: var(--muted, #9aa4b2); line-height: 1.35; }
 .badge.SWAP { background: rgba(255,160,90,.18); color: #ffb98a; }
 .panel.swap { margin-bottom: 24px; }
 

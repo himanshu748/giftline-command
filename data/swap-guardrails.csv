@@ -1,0 +1,11 @@
+recipeId,signOff,labelChange,storeNote
+SWAP-001,auto,N,"Butter sugar cookies replace gingerbread cookies one for one, same tin size."
+SWAP-002,auto,N,"A shortbread tin replaces the gingerbread cookies one for one."
+SWAP-003,auto,Y,"Butter sugar cookies replace the gingerbread cookies in the kit basket; print the updated contents card."
+SWAP-004,buyer,N,"Three packs of butter sugar cookies replace one gingerbread pack on the sharing tray; the buyer confirms the tray price still holds."
+SWAP-005,buyer,N,"Two shortbread tins replace one gingerbread pack on the sharing tray; the buyer confirms the tray price still holds."
+SWAP-006,auto,N,"Milk chocolate truffles replace the dark chocolate Santas one for one."
+SWAP-007,buyer,N,"Two boxes of milk chocolate truffles replace the dark chocolate Santas on the sharing tray; the buyer confirms the tray price still holds."
+SWAP-008,auto,N,"Peppermint bark replaces the candy canes one for one, still all peppermint."
+SWAP-009,auto,Y,"Peppermint bark replaces the candy canes in the kit basket; print the updated contents card."
+SWAP-010,buyer,N,"Peppermint bark replaces the candy canes in the grand basket; the buyer approves changes to the premium line."

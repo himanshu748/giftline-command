@@ -117,6 +117,7 @@ def fetch_data() -> dict[str, list[dict[str, Any]]]:
         "inventory": IRIS.query("SELECT uid,siteLocationId,productId,quantity,quantityUom,expirationDate FROM SC_Data.ProductInventory WHERE quantity>0"),
         "products": IRIS.query("SELECT uid,name,type,productCategory,productFamily FROM SC_Data.Product"),
         "bom": IRIS.query("SELECT uid,productId,itemId,quantity,isAlternate,substituteFor FROM SC_Data.BOM"),
+        "guardrails": IRIS.query("SELECT recipeId,signOff,labelChange,storeNote FROM Giftline.SwapRecipe"),
         "openSales": IRIS.query("SELECT o.uid AS orderId,o.customerId,o.orderValue,o.requestedDeliveryDate,o.committedDeliveryDate,o.requestedShipDate,o.committedShipDate,l.uid AS lineId,l.productId,l.quantity,l.value FROM SC_Data.SalesOrder o JOIN SC_Data.SalesOrderLine l ON l.salesOrderId=o.uid WHERE o.orderStatus='Open'"),
         "demandPlan": IRIS.query("SELECT productId,locationId,startDate,timeFrameDays,quantity FROM SC_Data.DemandPlan"),
         "openPurchase": IRIS.query("SELECT po.uid AS orderId,po.supplierId,po.orderValue,po.requestedDeliveryDate,pol.uid AS lineId,pol.productId,pol.quantity FROM SC_Data.PurchaseOrder po JOIN SC_Data.PurchaseOrderLine pol ON pol.purchaseOrderId=po.uid WHERE po.orderStatus='Open'"),
@@ -393,6 +394,7 @@ def swap_inputs(data: dict[str, list[dict[str, Any]]], products: dict[str, dict[
         "facts": data["facts"],
         "products": products,
         "demand_plan": data["demandPlan"],
+        "guardrails": data.get("guardrails") or [],
         "as_of": AS_OF,
     }
 
@@ -404,14 +406,29 @@ def swap_action(swap: dict[str, Any]) -> dict[str, Any] | None:
         return None
     top = cards[0]
     change = "; ".join(f"{s['withName']} for {s['replaceName']}" for s in top["swaps"])
+    buyer = [card for card in cards if card.get("signOff") == "buyer"]
+    labels = [card for card in cards if card.get("labelChange")]
+    note = " ".join(dict.fromkeys(s.get("storeNote", "") for s in top["swaps"] if s.get("storeNote")))
+    if top.get("signOff") == "buyer":
+        owner, verb = "Buyer (price and premium line sign-off), then Sam and packing lead", "Get buyer sign-off on"
+    else:
+        owner, verb = "Sam (recipe change) and packing lead", "Approve"
+    next_step = "Send the store note, then print the swap pick list for the first pack date."
+    if top.get("labelChange"):
+        next_step = "Print the updated contents card, send the store note, then print the swap pick list for the first pack date."
     return {
         "type": "SWAP",
         "priority": 94,
-        "title": f"Approve the {top['productName']} swap: {change}",
+        "title": f"{verb} the {top['productName']} swap: {change}",
         "impact": f"${net:,.0f} of forecast basket revenue packable instead of stuck; {int(swap['comparison']['agedOutUnitsWithoutSwaps'] - swap['comparison']['agedOutUnitsWithSwaps']):,} fewer units aging out",
-        "owner": "Sam (recipe change) and packing lead",
-        "evidence": [f"{len(cards)} swap recipes from SC_Data.BOM alternates", f"First swapped pack {top['firstShip']}, {int(top['baskets']):,} baskets", "Every swapped lot stays sellable 21 days past its ship date"],
-        "nextStep": "Tell the stores about the substitute item, then print the swap pick list for the first pack date.",
+        "owner": owner,
+        "evidence": [
+            f"{len(cards)} swap recipes from SC_Data.BOM alternates, guardrails from Giftline.SwapRecipe",
+            f"Auto-approved: {len(cards) - len(buyer)}. Buyer sign-off: {len(buyer)}. New contents card: {len(labels)}",
+            f"First swapped pack {top['firstShip']}, {int(top['baskets']):,} baskets",
+            "Every swapped lot stays sellable 21 days past its ship date",
+        ],
+        "nextStep": (f"Store note: {note} " if note else "") + next_step,
     }
 
 
@@ -486,6 +503,7 @@ def build_report() -> dict[str, Any]:
             "biEndpoints": ["/api/bi/suppliers", "/api/bi/purchase-orders", "/api/bi/swap-desk", "/api/bi/inventory-expiry", "/api/bi/humidity"],
             "issueCategory": "WarehouseHumidity",
             "swapRules": "SC_Data.BOM rows with isAlternate=1 and substituteFor",
+            "swapGuardrails": "Giftline.SwapRecipe (own dataset: signOff, labelChange, storeNote per recipe)",
             "sourceTables": len(data["facts"]),
         },
     }

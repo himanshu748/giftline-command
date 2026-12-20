@@ -115,11 +115,11 @@ function render(data) {
       metric('Units saved from aging out', units(cmp.agedOutUnitsWithoutSwaps - cmp.agedOutUnitsWithSwaps)),
     ].join('');
     document.querySelector('#swap-table').innerHTML = table(
-      ['Basket', 'Swap', 'Lines', 'Baskets', 'First pack', 'Revenue', 'Soonest lots used'],
-      swap.cards.map(card => `<tr><td><strong>${esc(card.productName)}</strong><br><small>${esc(card.product)}</small></td><td>${card.swaps.map(s => `${esc(s.withName)} ×${esc(s.unitsPerBasket)}<br><small>instead of ${esc(s.replaceName)}</small>`).join('<br>')}</td><td>${units(card.lines)}</td><td>${units(card.baskets)}</td><td>${esc(card.firstShip)}</td><td>${money(card.revenue)}</td><td>${card.lots.slice(0, 2).map(l => `<small>${esc(String(l.lotId).slice(0, 12))} · ${esc(l.expiresAt)}</small>`).join('<br>')}</td></tr>`)
+      ['Basket', 'Swap', 'Sign-off', 'Lines', 'Baskets', 'First pack', 'Revenue', 'Soonest lots used'],
+      swap.cards.map(card => `<tr><td><strong>${esc(card.productName)}</strong><br><small>${esc(card.product)}</small></td><td>${card.swaps.map(s => `${esc(s.withName)} ×${esc(s.unitsPerBasket)}<br><small>instead of ${esc(s.replaceName)}</small>`).join('<br>')}</td><td><span class="badge ${card.signOff === 'buyer' ? 'BUYER' : 'AUTO'}">${card.signOff === 'buyer' ? 'BUYER' : 'AUTO'}</span>${card.labelChange ? '<br><small>New contents card</small>' : ''}<br><small class="store-note">${esc([...new Set(card.swaps.map(s => s.storeNote).filter(Boolean))].join(' '))}</small></td><td>${units(card.lines)}</td><td>${units(card.baskets)}</td><td>${esc(card.firstShip)}</td><td>${money(card.revenue)}</td><td>${card.lots.slice(0, 2).map(l => `<small>${esc(String(l.lotId).slice(0, 12))} · ${esc(l.expiresAt)}</small>`).join('<br>')}</td></tr>`)
     );
     const slip = Object.entries(swap.supplierSlipDays).map(([k, v]) => `${k} +${v}d`).join(', ');
-    document.querySelector('#swap-note').textContent = `Inbound purchase orders are planned at their requested date plus each supplier's own 80th percentile slip (${slip}). Swap revenue per row can overlap with stock later baskets needed, so the net figure compares the whole plan with and without swaps.`;
+    document.querySelector('#swap-note').textContent = `Inbound purchase orders are planned at their requested date plus each supplier's own 80th percentile slip (${slip}). Swap revenue per row can overlap with stock later baskets needed, so the net figure compares the whole plan with and without swaps. Sign-off and store notes come from Giftline's own guardrail table (Giftline.SwapRecipe): ${units(swap.summary.buyerSignOffCards || 0)} of ${units(swap.cards.length)} swaps wait for the buyer.`;
   }
 
   const issues = data.humidity.openIssues;

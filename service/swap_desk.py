@@ -13,6 +13,11 @@ cross the three-week no-ship line. Swap Desk joins them into one decision:
    ``SC_Data.BOM`` (``isAlternate`` + ``substituteFor``) and picks the swap that
    draws the soonest-expiring sellable lots, so the rescue also burns down stock
    that would otherwise be written off.
+4. Every alternate recipe has a guardrail row in Giftline's own table
+   ``Giftline.SwapRecipe`` (``data/swap-guardrails.csv``): who signs the swap off
+   (``auto`` or ``buyer``), whether the basket's contents card must be reprinted, and
+   the note Sam sends to stores. Cards carry those columns, and the action queue routes
+   buyer swaps to the buyer instead of the packing floor.
 
 The module is pure standard-library Python and takes rows shaped like the SQL
 results the control tower reads from SCO (lower-case column names), so the same
@@ -201,6 +206,26 @@ def _commit(picks: list[tuple[Lot, float]]) -> None:
         lot.quantity -= take
 
 
+def guardrail_index(rows: Iterable[dict[str, Any]]) -> dict[str, dict[str, Any]]:
+    """Index Giftline.SwapRecipe rows (lower-case column names) by recipe id."""
+    index: dict[str, dict[str, Any]] = {}
+    for row in rows or ():
+        recipe = str(row.get("recipeid") or "").strip()
+        if not recipe:
+            continue
+        sign_off = str(row.get("signoff") or "buyer").strip().lower()
+        index[recipe] = {
+            "signOff": sign_off if sign_off in {"auto", "buyer"} else "buyer",
+            "labelChange": str(row.get("labelchange", "")).strip().lower() in TRUE_VALUES,
+            "storeNote": str(row.get("storenote") or ""),
+        }
+    return index
+
+
+# A recipe without a guardrail row is never auto-approved.
+UNREVIEWED = {"signOff": "buyer", "labelChange": False, "storeNote": "No guardrail on file: the buyer reviews this swap."}
+
+
 def swap_plan(
     *,
     bom: Iterable[dict[str, Any]],
@@ -216,8 +241,10 @@ def swap_plan(
     use_swaps: bool = True,
     po_slip: dict[str, int] | None = None,
     demand_plan: Iterable[dict[str, Any]] = (),
+    guardrails: Iterable[dict[str, Any]] = (),
 ) -> dict[str, Any]:
     products = products or {}
+    rails = guardrail_index(guardrails)
     name = lambda sku: str(products.get(sku, {}).get("name") or sku)  # noqa: E731
 
     recipes: dict[str, list[tuple[str, float]]] = defaultdict(list)
@@ -362,7 +389,7 @@ def swap_plan(
         card = grouped.setdefault(key, {
             "product": line["product"],
             "productName": name(line["product"]),
-            "swaps": [{**s, "replaceName": name(s["replace"]), "withName": name(s["with"])} for s in line["swaps"]],
+            "swaps": [{**s, "replaceName": name(s["replace"]), "withName": name(s["with"]), **rails.get(s["rule"], UNREVIEWED)} for s in line["swaps"]],
             "orders": set(),
             "lines": 0,
             "baskets": 0.0,
@@ -384,6 +411,8 @@ def swap_plan(
         lots = sorted(card.pop("lots").items(), key=lambda x: x[1])
         cards.append({
             **card,
+            "signOff": "buyer" if any(s["signOff"] == "buyer" for s in card["swaps"]) else "auto",
+            "labelChange": any(s["labelChange"] for s in card["swaps"]),
             "orders": len(card["orders"]),
             "baskets": round(card["baskets"], 2),
             "revenue": round(card["revenue"], 2),
@@ -425,6 +454,9 @@ def swap_plan(
             "storeOrderLinesPackable": sum(1 for line in ready + rescued if line["kind"] == "order"),
             "forecastBaskets": round(sum(line["units"] for line in lines if line["kind"] == "forecast"), 2),
             "forecastBasketsUnpacked": round(sum(line["units"] for line in still_blocked if line["kind"] == "forecast"), 2),
+            "buyerSignOffCards": sum(1 for card in cards if card["signOff"] == "buyer"),
+            "labelChangeCards": sum(1 for card in cards if card["labelChange"]),
+            "guardrailRows": len(rails),
         },
         "cards": cards,
         "lineStatus": {line["lineId"]: "ready" for line in ready} | {line["lineId"]: "rescued" for line in rescued} | {line["lineId"]: "blocked" for line in still_blocked},
@@ -443,6 +475,7 @@ def promise_confidence(
     products: dict[str, dict[str, Any]] | None = None,
     as_of: dt.date,
     demand_plan: list[dict[str, Any]] = (),  # type: ignore[assignment]
+    guardrails: list[dict[str, Any]] = (),  # type: ignore[assignment]
     runs: int = 120,
     seed: int = 1211,
     min_days: int = 21,
@@ -462,7 +495,8 @@ def promise_confidence(
     samples = supplier_slip_samples(facts)
     orders = sorted({(str(row.get("orderid")), str(row.get("supplierid"))) for row in open_purchase})
     common = dict(bom=bom, inventory=inventory, open_sales=open_sales, open_purchase=open_purchase, facts=facts,
-                  products=products, as_of=as_of, min_days=min_days, pack_lead=pack_lead, demand_plan=demand_plan)
+                  products=products, as_of=as_of, min_days=min_days, pack_lead=pack_lead, demand_plan=demand_plan,
+                  guardrails=guardrails)
 
     ok_plain: dict[str, int] = defaultdict(int)
     ok_swap: dict[str, int] = defaultdict(int)

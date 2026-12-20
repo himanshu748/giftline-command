@@ -216,6 +216,8 @@ def compile_classes(container: str) -> str:
     run(["docker", "cp", str(ROOT / "iris"), f"{container}:/tmp/giftline-module/iris"])
     for name in ("swap_desk.py", "nws-hourly-archive.json"):
         run(["docker", "cp", str(ROOT / "service" / name), f"{container}:/tmp/giftline-module/service/{name}"])
+    run(["docker", "exec", container, "mkdir", "-p", "/tmp/giftline-module/data"])
+    run(["docker", "cp", str(ROOT / "data" / "swap-guardrails.csv"), f"{container}:/tmp/giftline-module/data/swap-guardrails.csv"])
     if ensure_ipm(container):
         result = run(["docker", "exec", "-i", container, "iris", "session", "IRIS", "-U", "SC"],
                      input_text='zpm "load /tmp/giftline-module"\nhalt\n', timeout=300)
@@ -227,10 +229,13 @@ def compile_classes(container: str) -> str:
     run(["docker", "exec", "-u", "root", container, "sh", "-c",
          "cp /tmp/giftline-module/service/swap_desk.py /usr/irissys/mgr/python/giftline_swap_desk.py && "
          "cp /tmp/giftline-module/service/nws-hourly-archive.json /usr/irissys/mgr/python/giftline_nws_archive.json && "
+         "cp /tmp/giftline-module/data/swap-guardrails.csv /usr/irissys/mgr/python/giftline_swap_guardrails.csv && "
          "chown irisowner /usr/irissys/mgr/python/giftline_*"])
     iris(container, [
         'set sc=$SYSTEM.OBJ.LoadDir("/tmp/giftline-module/iris/Giftline","ck",,1)',
         'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:compile",! halt',
+        'set sc=##class(Giftline.SwapRecipe).LoadDefaults()',
+        'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:guardrails",! halt',
         'set sc=##class(Giftline.REST).Install()',
         'if $SYSTEM.Status.IsError(sc) write "GIFTLINE:ERROR:webapp",! halt',
     ], timeout=180)
@@ -273,6 +278,8 @@ def load_supplier_facts(container: str) -> int:
 
 def build_swap_desk_and_dashboard(container: str) -> None:
     iris(container, [
+        'set n=##class(Giftline.SwapRecipe).Load()',
+        'if n<10 write "GIFTLINE:ERROR:guardrails:",n,! halt',
         'try { set json=##class(Giftline.SwapDesk).Run("2026-12-11") } catch ex { write "GIFTLINE:ERROR:swap-desk:",ex.DisplayString(),! halt }',
         'if $length($get(json))<100 write "GIFTLINE:ERROR:swap-desk-empty",! halt',
         "set sc=##class(Giftline.Humidity.Setup).PrepareCube()",

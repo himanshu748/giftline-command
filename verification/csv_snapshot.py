@@ -52,6 +52,7 @@ def snapshot() -> dict[str, list[dict[str, object]]]:
                        "quantityuom": r["UoM"], "expirationdate": r["ExpirationDate"]} for r in read("productInventory") if float(r["Quantity"] or 0) > 0],
         "products": [{"uid": r["ID"], "name": r["Name"], "type": r["Type"], "productcategory": r["Category"], "productfamily": r["Family"]} for r in read("products")],
         "bom": bom,
+        "guardrails": [{key.lower(): value for key, value in row.items()} for row in _rows(ROOT / "data" / "swap-guardrails.csv")],
         "openSales": open_sales,
         "openPurchase": open_purchase,
         "demandPlan": [{"productid": r["Product"], "locationid": r["Location"], "startdate": r["StartDate"],

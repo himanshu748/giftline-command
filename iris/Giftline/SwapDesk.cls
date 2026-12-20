@@ -1,6 +1,7 @@
 /// Swap Desk inside IRIS. The planner is the same pure-Python module the control tower
 /// uses (installed as giftline_swap_desk in <install>/mgr/python); this class runs it
-/// with Embedded Python straight against the SC_Data tables and the supplier fact table,
+/// with Embedded Python straight against the SC_Data tables, the supplier fact table and
+/// Giftline's own swap guardrails (Giftline.SwapRecipe),
 /// then stores the proposals in Giftline.SwapProposal for the native dashboard.
 Class Giftline.SwapDesk Extends %RegisteredObject
 {
@@ -33,19 +34,23 @@ ClassMethod Run(asOf As %String = "2026-12-11") As %String [ Language = python ]
         products=products,
         demand_plan=rows("SELECT productId,startDate,timeFrameDays,quantity FROM SC_Data.DemandPlan",
                          ["productid", "startdate", "timeframedays", "quantity"]),
+        guardrails=rows("SELECT RecipeId,SignOff,LabelChange,StoreNote FROM Giftline.SwapRecipe",
+                        ["recipeid", "signoff", "labelchange", "storenote"]),
         as_of=as_of,
     )
 
     if list(iris.sql.exec("SELECT COUNT(*) FROM Giftline.SwapProposal"))[0][0]:
         # DELETE on an empty table reports SQLCODE 100, which Embedded Python raises.
         iris.sql.exec("DELETE FROM Giftline.SwapProposal")
-    insert = ("INSERT INTO Giftline.SwapProposal (SnapshotDate,Product,ProductName,SwapText,Lines,Baskets,Revenue,CliffUnitsUsed,FirstShip,Lots) "
-              "VALUES (?,?,?,?,?,?,?,?,?,?)")
+    insert = ("INSERT INTO Giftline.SwapProposal (SnapshotDate,Product,ProductName,SwapText,Lines,Baskets,Revenue,CliffUnitsUsed,FirstShip,Lots,SignOff,LabelChange,StoreNote) "
+              "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
     for card in result["cards"]:
         text = "; ".join(f"{s['withName']} x{s['unitsPerBasket']:g} for {s['replaceName']}" for s in card["swaps"])
         lots = ", ".join(f"{lot['lotId']} ({lot['expiresAt']})" for lot in card["lots"])
         iris.sql.exec(insert, asOf, card["product"], card["productName"], text, card["lines"], card["baskets"],
-                      card["revenue"], card["cliffUnitsUsed"], card["firstShip"], lots[:1000])
+                      card["revenue"], card["cliffUnitsUsed"], card["firstShip"], lots[:1000],
+                      card["signOff"], 1 if card["labelChange"] else 0,
+                      " ".join(dict.fromkeys(s["storeNote"] for s in card["swaps"]))[:500])
 
     body = {"asOf": asOf, "engine": "Embedded Python in IRIS", "summary": result["summary"],
             "comparison": result["comparison"], "cards": result["cards"], "rules": result["rules"],

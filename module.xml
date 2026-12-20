@@ -11,6 +11,8 @@
       <Resource Name="Giftline.PKG"/>
       <FileCopy Name="service/swap_desk.py" Target="${mgrdir}python/giftline_swap_desk.py"/>
       <FileCopy Name="service/nws-hourly-archive.json" Target="${mgrdir}python/giftline_nws_archive.json"/>
+      <FileCopy Name="data/swap-guardrails.csv" Target="${mgrdir}python/giftline_swap_guardrails.csv"/>
+      <Invoke Class="Giftline.SwapRecipe" Method="LoadDefaults" Phase="Activate" When="After"/>
       <Invoke Class="Giftline.REST" Method="Install" Phase="Activate" When="After"/>
     </Module>
   </Document>

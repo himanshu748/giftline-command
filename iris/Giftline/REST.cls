@@ -130,7 +130,7 @@ ClassMethod SwapDesk() As %Status
     If asOf="" Set asOf="2026-12-11"
     If '..DateOnly(asOf) Quit ..SendError("400 Bad Request","invalid_parameters","asOf must be YYYY-MM-DD")
     Try {
-        Set json=##class(Giftline.SwapDesk).Run(asOf)
+        Set json=##class(Giftline.SwapDesk).Run(asOf,0)
     } Catch ex {
         Quit
     }

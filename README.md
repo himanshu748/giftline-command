@@ -6,7 +6,7 @@
 
 [Open the live demo](https://giftline-command.developer.iris-cloud.app/) · The full app running on SCO in InterSystems Developer Cloud: Swap Desk planned in IRIS, the FEFO lot picker calling the IRIS REST API and humidity issues from the live weather forecast. No login needed. [Interactive API docs](https://giftline-command.developer.iris-cloud.app/api/docs) run against the same instance.
 
-[Try the static Monday snapshot](https://himanshu748.github.io/giftline-command/) · A read-only replay of the Dec 11 data, if you only want a quick look.
+[Try the static Monday snapshot](https://himanshu748.github.io/giftline-command/) · A read-only replay of the Dec 11 data, captured before the buyer sign-off guardrails were added. Use the live demo or a fresh local install for the current implementation.
 
 [Watch the captioned Monday demo](https://himanshu748.github.io/giftline-command/giftline-demo.mp4) (3 min 41 sec, 1080p)
 
@@ -89,7 +89,7 @@ From a fresh clone:
 ```bash
 git clone https://github.com/himanshu748/giftline-command.git
 cd giftline-command
-python3 install.py
+python3 -m install
 ```
 
 The installer is destructive only to the two local demo containers named `giftline-sco` and `giftline-control`. It:
@@ -122,7 +122,7 @@ Open:
 
 **Signing in to IRIS.** The native dashboard, the Management Portal and the direct `/giftline` REST calls ask for an IRIS login. Use user `giftline` and the `GIFTLINE_IRIS_PASSWORD` value that the installer wrote to `.env` (`cat .env`). The installer prints these links and the user name when it finishes.
 
-The services bind to loopback (`127.0.0.1`) only.
+The local Docker Compose services bind to loopback (`127.0.0.1`) only; the separate Developer Cloud demo is publicly accessible without a login.
 
 ## Demo flow for judges
 
@@ -147,26 +147,45 @@ The control tower reruns the same Python planner once per alternate BOM row, rem
 
 ### Useful verification commands
 
+**Machine-readable control-tower report**
+
 ```bash
-# Machine-readable control-tower report
 curl -s http://127.0.0.1:8080/api/monday | python3 -m json.tool
+```
 
-# Dashboard-proxied native FEFO lookup
+**Dashboard-proxied native FEFO lookup**
+
+```bash
 curl -s 'http://127.0.0.1:8080/api/next-lot?sku=PART002&location=LOC-WARE-001&asOf=2026-12-11' | python3 -m json.tool
+```
 
-# Swap Desk numbers, same JSON the dashboard uses
+**Swap Desk numbers, same JSON the dashboard uses**
+
+```bash
 curl -s http://127.0.0.1:8080/api/monday | python3 -c "import json,sys; print(json.dumps(json.load(sys.stdin)['swapDesk']['comparison'], indent=2))"
+```
 
-# Swap Desk computed inside IRIS by Embedded Python (run `set -a; . ./.env; set +a` first)
+**Swap Desk computed inside IRIS by Embedded Python (run `set -a; . ./.env; set +a` first)**
+
+```bash
 curl -s -u "$GIFTLINE_IRIS_USER:$GIFTLINE_IRIS_PASSWORD" 'http://127.0.0.1:52773/giftline/swap-desk?asOf=2026-12-11' | python3 -m json.tool | head -30
+```
 
-# Monte Carlo promise confidence (takes a few seconds)
+**Monte Carlo promise confidence (takes a few seconds)**
+
+```bash
 curl -s 'http://127.0.0.1:8080/api/promise?runs=40' | python3 -m json.tool | head -40
+```
 
-# Offline deterministic tests (download the official CSVs on first run, no IRIS needed)
+**Offline deterministic tests (download the official CSVs on first run, no IRIS needed)**
+
+```bash
 python3 -m unittest discover -s verification -v
+```
 
-# Installer's machine-readable proof
+**Installer's machine-readable proof**
+
+```bash
 cat verification/install-summary.json
 ```
 
@@ -238,7 +257,7 @@ The CrunchCo data, cube build, Swap Desk run and dashboard come from `install.py
 
 ### Swap Desk in Embedded Python
 
-`iris/Giftline/SwapDesk.cls` has a `Run()` class method written in Python (`[ Language = python ]`). It reads `SC_Data` straight from IRIS with `iris.sql`, runs the same planner as `service/swap_desk.py` (copied into IRIS as `giftline_swap_desk`), saves one row per recommended recipe change in `Giftline.SwapProposal` and returns the comparison as JSON. `GET /giftline/swap-desk` calls it. On the official snapshot it returns the same $90,845.07 and 8,036 units as the control tower, in about 0.3 seconds inside the SCO container.
+`iris/Giftline/SwapDesk.cls` has a `Run()` class method written in Python (`[ Language = python ]`). It reads `SC_Data` straight from IRIS with `iris.sql`, runs the same planner as `service/swap_desk.py` (copied into IRIS as `giftline_swap_desk`), returns the comparison as JSON, and saves one row per recommended recipe change in `Giftline.SwapProposal` when the installer calls it with persistence enabled. `GET /giftline/swap-desk` runs the same calculation without changing persisted proposals or the saved snapshot. On the official snapshot it returns the same $90,845.07 and 8,036 units as the control tower, in about 0.3 seconds inside the SCO container.
 
 ### Native SCO dashboard
 
@@ -316,17 +335,27 @@ docker-compose.yml          local SCO + control-tower orchestration
 
 ## Reset, update, and uninstall
 
+**Rebuild from scratch**
+
 ```bash
-# Rebuild from scratch
-python3 install.py
+python3 -m install
+```
 
-# Re-run setup without first removing containers
-python3 install.py --keep-existing
+**Re-run setup without first removing containers**
 
-# Stop the demo
+```bash
+python3 -m install --keep-existing
+```
+
+**Stop the demo**
+
+```bash
 docker compose down
+```
 
-# Stop and remove the demo data volume/container state as represented by compose
+**Stop the demo and remove orphaned containers**
+
+```bash
 docker compose down --remove-orphans
 ```
 
@@ -338,7 +367,7 @@ docker compose down --remove-orphans
 |---|---|---|
 | Dashboard says data is unavailable | installer still running or SCO restarting | wait 30–60 seconds and refresh |
 | `401` or a login page on port 52773 | IRIS needs a login | sign in as `giftline` with the password in `.env`, or use the no-login routes on port 8080 (`/api/docs`, `/api/next-lot`, `/api/iris/*`) |
-| Image pull fails | registry/network throttling | retry `python3 install.py`; no Docker Hub application image is required |
+| Image pull fails | registry/network throttling | retry `python3 -m install`; no Docker Hub application image is required |
 | Port already in use | another local service on 8080/52773 | edit the published host ports in `docker-compose.yml` |
 | Weather lookup unavailable | offline environment or NWS outage | no action needed; bundled archive replay is automatic |
 

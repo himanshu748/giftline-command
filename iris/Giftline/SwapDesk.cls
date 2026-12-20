@@ -6,8 +6,9 @@
 Class Giftline.SwapDesk Extends %RegisteredObject
 {
 
-/// Plan the snapshot with and without swaps, store the proposals and return the result as JSON.
-ClassMethod Run(asOf As %String = "2026-12-11") As %String [ Language = python ]
+/// Plan the snapshot with and without swaps and return the result as JSON.
+/// The installer persists proposals; read-only REST callers pass persist=0.
+ClassMethod Run(asOf As %String = "2026-12-11", persist As %Boolean = 1) As %String [ Language = python ]
 {
     import datetime
     import json
@@ -39,24 +40,26 @@ ClassMethod Run(asOf As %String = "2026-12-11") As %String [ Language = python ]
         as_of=as_of,
     )
 
-    if list(iris.sql.exec("SELECT COUNT(*) FROM Giftline.SwapProposal"))[0][0]:
-        # DELETE on an empty table reports SQLCODE 100, which Embedded Python raises.
-        iris.sql.exec("DELETE FROM Giftline.SwapProposal")
-    insert = ("INSERT INTO Giftline.SwapProposal (SnapshotDate,Product,ProductName,SwapText,Lines,Baskets,Revenue,CliffUnitsUsed,FirstShip,Lots,SignOff,LabelChange,StoreNote) "
-              "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
-    for card in result["cards"]:
-        text = "; ".join(f"{s['withName']} x{s['unitsPerBasket']:g} for {s['replaceName']}" for s in card["swaps"])
-        lots = ", ".join(f"{lot['lotId']} ({lot['expiresAt']})" for lot in card["lots"])
-        iris.sql.exec(insert, asOf, card["product"], card["productName"], text, card["lines"], card["baskets"],
-                      card["revenue"], card["cliffUnitsUsed"], card["firstShip"], lots[:1000],
-                      card["signOff"], 1 if card["labelChange"] else 0,
-                      " ".join(dict.fromkeys(s["storeNote"] for s in card["swaps"]))[:500])
+    if persist:
+        if list(iris.sql.exec("SELECT COUNT(*) FROM Giftline.SwapProposal"))[0][0]:
+            # DELETE on an empty table reports SQLCODE 100, which Embedded Python raises.
+            iris.sql.exec("DELETE FROM Giftline.SwapProposal")
+        insert = ("INSERT INTO Giftline.SwapProposal (SnapshotDate,Product,ProductName,SwapText,Lines,Baskets,Revenue,CliffUnitsUsed,FirstShip,Lots,SignOff,LabelChange,StoreNote) "
+                  "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)")
+        for card in result["cards"]:
+            text = "; ".join(f"{s['withName']} x{s['unitsPerBasket']:g} for {s['replaceName']}" for s in card["swaps"])
+            lots = ", ".join(f"{lot['lotId']} ({lot['expiresAt']})" for lot in card["lots"])
+            iris.sql.exec(insert, asOf, card["product"], card["productName"], text, card["lines"], card["baskets"],
+                          card["revenue"], card["cliffUnitsUsed"], card["firstShip"], lots[:1000],
+                          card["signOff"], 1 if card["labelChange"] else 0,
+                          " ".join(dict.fromkeys(s["storeNote"] for s in card["swaps"]))[:500])
 
     body = {"asOf": asOf, "engine": "Embedded Python in IRIS", "summary": result["summary"],
             "comparison": result["comparison"], "cards": result["cards"], "rules": result["rules"],
             "supplierSlipDays": result["supplierSlipDays"]}
     text = json.dumps(body)
-    iris.gref("^Giftline")["swapDesk"] = json.dumps({"asOf": asOf, "comparison": result["comparison"]})
+    if persist:
+        iris.gref("^Giftline")["swapDesk"] = json.dumps({"asOf": asOf, "comparison": result["comparison"]})
     return text
 }
 

@@ -1,16 +1,36 @@
-# Giftline Command — Holiday Rush Control Tower
+# Giftline Command: Holiday Rush Control Tower
 
-**TL;DR:** Giftline Command turns the InterSystems Supply Chain Orchestrator (SCO) contest dataset into Sam's Monday-morning operating queue for CrunchCo. It covers all four contest tasks (supplier on-time KPI on a DeepSee cube, a FEFO next-lot REST API, weather-driven humidity issues and a warehouse dashboard) and adds **Swap Desk**: when a late supplier leaves gift baskets short, it repacks them with alternate recipes stored in `SC_Data.BOM`, choosing the stock closest to its expiry cliff. On the official Dec 11 snapshot every open store order can be packed, and swaps protect **$90,845** of forecast basket revenue while **8,036** fewer units age out unsold.
+**TL;DR:** On the official Dec 11 data, CrunchCo comes up 4,500 gift baskets short of its forecast while good stock in the same warehouse gets too old to ship. **Swap Desk** uses the second problem to fix the first. It repacks short baskets with alternate recipes and takes the lots that will expire soonest. That makes **$90,845** more forecast revenue packable, cuts the shortage to 3,007 baskets and leaves **8,036** fewer units to age out. All 812 open store order lines can still be packed.
+
+Giftline Command puts that decision in Sam's Monday queue, next to the late suppliers, the expiring lots and the humidity alert. It runs on InterSystems Supply Chain Orchestrator (SCO) and covers all four contest tasks.
+
+**[Open the live demo](https://giftline-command.developer.iris-cloud.app/)** (no login, read-only, so click anything) · [Watch the video](https://himanshu748.github.io/giftline-command/giftline-demo.mp4) (3 min 41 sec, captioned) · [Read the Swap Desk code](https://github.com/himanshu748/giftline-command/blob/main/service/swap_desk.py) · [Try the API](https://giftline-command.developer.iris-cloud.app/api/docs)
 
 ![Giftline Command dashboard](docs/dashboard.png)
 
-[Open the live demo](https://giftline-command.developer.iris-cloud.app/) · The full app running on SCO in InterSystems Developer Cloud: Swap Desk planned in IRIS, the FEFO lot picker calling the IRIS REST API and humidity issues from the live weather forecast. No login needed. [Interactive API docs](https://giftline-command.developer.iris-cloud.app/api/docs) run against the same instance.
+## Try it in two minutes
 
-[Try the static Monday snapshot](https://himanshu748.github.io/giftline-command/) · A read-only replay of the Dec 11 data, captured before the buyer sign-off guardrails were added. Use the live demo or a fresh local install for the current implementation.
+1. Open the [live demo](https://giftline-command.developer.iris-cloud.app/) and find **What if a recipe change is declined?** SWAP-006 is already selected. Declining it leaves 895 more baskets short and $56,136.05 less to pack.
+2. Now pick **SWAP-002**. Declining this one leaves 3 more baskets short but makes $3,690.03 more packable, because baskets share the same stock. That is why Sam sees the effect of each swap before saying yes.
+3. Scroll to **Swap Desk**. Four of the eight swaps are marked AUTO and four wait for the BUYER. Each one has the note to send to stores.
+4. In the **FEFO lot picker**, change **As of** from December 11 to December 14 and press **Find next lot**. The answer moves from the lot expiring January 2 to the one expiring January 9, because the first is now inside the 21-day no-ship window.
 
-[Watch the captioned Monday demo](https://himanshu748.github.io/giftline-command/giftline-demo.mp4) (3 min 41 sec, 1080p)
+## What is interesting technically
 
-## Why this entry is different
+- **The planner runs inside IRIS.** `Giftline.SwapDesk` is Embedded Python. It reads orders, lots, purchase orders and alternate recipes from `SC_Data` and plans the warehouse lot by lot.
+- **The $90,845 is a net figure.** The whole plan runs twice, with and without swaps. A swap that takes stock from a later basket counts against the total.
+- **Late suppliers are part of the plan.** Open purchase orders arrive at their requested date plus that supplier's own 80th percentile delay.
+
+## The four contest tasks
+
+| Contest task | In Giftline Command |
+| --- | --- |
+| Supplier on-time KPI | DeepSee cube and native Business KPIs: 1,006 of 1,267 due orders arrived on time and in full by the requested date (79.40%) |
+| Next-expiring lot API | `GET /giftline/next-lot`, an IRIS REST route that skips expired lots and anything inside 21 days |
+| Humidity alerts | An hourly National Weather Service feed in the SCO production drives a Business KPI, which opens and closes a `WarehouseHumidity` issue in SCO |
+| Warehouse dashboard | The control tower above plus a [native SCO dashboard](#native-sco-dashboard) with six widgets |
+
+## The six decisions in the queue
 
 Giftline Command brings six warehouse decisions into one prioritized action queue.
 
@@ -144,6 +164,8 @@ The control tower reruns the same Python planner once per alternate BOM row, rem
 6. Scroll to supplier performance. Golden Oven Bakery and Prairie Crunch Snacks stand out as unreliable on requested dates while still carrying substantial open purchase value.
 7. Inspect the native proof panel for the cube, KPI names, REST endpoint, and issue category.
 8. Optional: open the Management Portal and query the objects directly.
+
+There is also a [static Monday snapshot](https://himanshu748.github.io/giftline-command/), a read-only replay of the Dec 11 data. It was captured before the buyer sign-off guardrails were added, so use the live demo or a fresh local install for the current version.
 
 ### Useful verification commands
 
